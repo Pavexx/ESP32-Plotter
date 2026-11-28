@@ -12,9 +12,14 @@ const autoVertical = document.getElementById("autoVertical");
 const ANCHO = 128;
 const ALTO = 160;
 
-let imagen = new Image();
+const imagen = new Image();
 let imagenCargada = false;
-let currentRotation = 0; // State for rotation
+let currentRotation = 0;
+
+// Indica si la imagen está girada 90° o 270°
+function esRotada() {
+    return currentRotation === 90 || currentRotation === 270;
+}
 
 // Mostrar las barras de posición solo en modo recorte
 function actualizarControles() {
@@ -27,29 +32,28 @@ function actualizarControles() {
     posY.previousElementSibling.style.display = mostrar ? "block" : "none";
 }
 
-// Calcular dimensiones de la imagen después del escalado
+// Tamaño visual (ya rotado y escalado) que ocupa la imagen en el canvas
 function obtenerDimensiones() {
-    const angulo = currentRotation;
-    const rotadaHorizontal = angulo === 90 || angulo === 270;
-
-    const anchoOriginal = rotadaHorizontal ? imagen.height : imagen.width;
-    const altoOriginal = rotadaHorizontal ? imagen.width : imagen.height;
-
-    let escalaX = ANCHO / anchoOriginal;
-    let escalaY = ALTO / altoOriginal;
-
-    if (modo.value === "crop") {
-        escalaX = escalaY = Math.max(escalaX, escalaY);
+    if (modo.value === "stretch") {
+        return { ancho: ANCHO, alto: ALTO };
     }
 
+    const anchoOriginal = esRotada() ? imagen.height : imagen.width;
+    const altoOriginal = esRotada() ? imagen.width : imagen.height;
+
+    // crop: cubrir el canvas (puede recortar). Otros modos: ajustar sin distorsionar
+    const combinar = modo.value === "crop" ? Math.max : Math.min;
+    const escala = combinar(ANCHO / anchoOriginal, ALTO / altoOriginal);
+
     return {
-        ancho: anchoOriginal * escalaX,
-        alto: altoOriginal * escalaY
+        ancho: anchoOriginal * escala,
+        alto: altoOriginal * escala
     };
 }
 
 // Dibujar imagen en el canvas
 function dibujarImagen() {
+    
     ctx.clearRect(0, 0, ANCHO, ALTO);
 
     if (!imagenCargada) {
@@ -58,38 +62,24 @@ function dibujarImagen() {
         return;
     }
 
-    // const anguloGrados = Number(rotacion.value);
-    // const angulo = anguloGrados * Math.PI / 180;
     const angulo = currentRotation * Math.PI / 180;
-
     const dimensiones = obtenerDimensiones();
-    const anchoDibujo = dimensiones.ancho;
-    const altoDibujo = dimensiones.alto;
-
-    //añadido por prod pavex para evitar desplazar con valores viejos en modo estirar
-    if (modo.value === "stretch") {
-        posX.value = "0";
-        posY.value = "0";
-    }
 
     let desplazamientoX = Number(posX.value) * ANCHO / 100;
     let desplazamientoY = Number(posY.value) * ALTO / 100;
 
-    // Limitar movimiento para evitar espacios vacíos
+    // Limitar movimiento para evitar espacios vacíos (solo en crop)
     if (modo.value === "crop") {
-        const maxX = Math.max(0, (anchoDibujo - ANCHO) / 2);
-        const maxY = Math.max(0, (altoDibujo - ALTO) / 2);
+        const maxX = Math.max(0, (dimensiones.ancho - ANCHO) / 2);
+        const maxY = Math.max(0, (dimensiones.alto - ALTO) / 2);
 
-        desplazamientoX = Math.max(
-            -maxX,
-            Math.min(maxX, desplazamientoX)
-        );
-
-        desplazamientoY = Math.max(
-            -maxY,
-            Math.min(maxY, desplazamientoY)
-        );
+        desplazamientoX = Math.max(-maxX, Math.min(maxX, desplazamientoX));
+        desplazamientoY = Math.max(-maxY, Math.min(maxY, desplazamientoY));
     }
+
+    // Tamaño en el sistema de coordenadas de la imagen (antes de rotar)
+    const anchoImagen = esRotada() ? dimensiones.alto : dimensiones.ancho;
+    const altoImagen = esRotada() ? dimensiones.ancho : dimensiones.alto;
 
     ctx.save();
 
@@ -97,33 +87,43 @@ function dibujarImagen() {
     ctx.rect(0, 0, ANCHO, ALTO);
     ctx.clip();
 
-    ctx.translate(
-        ANCHO / 2 + desplazamientoX,
-        ALTO / 2 + desplazamientoY
+    ctx.translate(ANCHO / 2 + desplazamientoX, ALTO / 2 + desplazamientoY);
+    ctx.rotate(angulo);
+
+    ctx.drawImage(
+        imagen,
+        -anchoImagen / 2,
+        -altoImagen / 2,
+        anchoImagen,
+        altoImagen
     );
 
-    
-
-    if (modo.value === "stretch") {
-        ctx.drawImage(
-            imagen,
-            -ANCHO / 2,
-            -ALTO / 2,
-            ANCHO,
-            ALTO
-        );
-    } else {
-        ctx.drawImage(
-            imagen,
-            -anchoDibujo / 2,
-            -altoDibujo / 2,
-            anchoDibujo,
-            altoDibujo
-        );
-    }
-    ctx.rotate(angulo);
     ctx.restore();
 }
+
+// Al cambiar de modo: reiniciar posición en estirar, actualizar controles y redibujar
+function cambiarModo() {
+    if (modo.value === "stretch") {
+        posX.value = "0";
+        posY.value = "0";
+    }
+
+    actualizarControles();
+    dibujarImagen();
+}
+
+// Handlers de la imagen (se asignan una sola vez)
+imagen.onload = function () {
+    imagenCargada = true;
+    posX.value = "0";
+    posY.value = "0";
+    actualizarControles();
+    dibujarImagen();
+};
+
+imagen.onerror = function () {
+    alert("No se pudo cargar la imagen.");
+};
 
 // Cargar imagen sin rotarla automáticamente
 fileInput.addEventListener("change", function () {
@@ -136,58 +136,31 @@ fileInput.addEventListener("change", function () {
         return;
     }
 
-    const lector = new FileReader();
-
-    lector.onload = function (evento) {
-        imagen.onload = function () {
-            imagenCargada = true;
-
-            // Reiniciar posición sin modificar la rotación seleccionada
-            posX.value = "0";
-            posY.value = "0";
-
-            actualizarControles();
-            dibujarImagen();
-        };
-
-        imagen.onerror = function () {
-            alert("No se pudo cargar la imagen.");
-        };
-
-        imagen.src = evento.target.result;
-    };
-
-    lector.readAsDataURL(archivo);
+    imagen.src = URL.createObjectURL(archivo);
 });
 
 rotacion.addEventListener("click", function () {
-    currentRotation = (currentRotation+90)%360;
-    obtenerDimensiones();
+    currentRotation = (currentRotation + 90) % 360;
     dibujarImagen();
 });
 
-// Actualizar imagen cuando cambian las opciones
-modo.addEventListener("change", function () {
-    actualizarControles();
-    dibujarImagen();
-});
+modo.addEventListener("change", cambiarModo);
 
-posX.addEventListener("input", dibujarImagen);
-posY.addEventListener("input", dibujarImagen);
+[posX, posY].forEach(function (control) {
+    control.addEventListener("input", dibujarImagen);
+});
 
 // Restablecer los ajustes
 reset.addEventListener("click", function () {
     modo.value = "crop";
-    currentRotation = "0";
+    currentRotation = 0;
     posX.value = "0";
     posY.value = "0";
 
-    actualizarControles();
-    dibujarImagen();
+    cambiarModo();
 });
 
-
-// Botón imprimir
+// Botón de auto vertical (por ahora solo redibuja)
 autoVertical.addEventListener("click", function () {
     if (!imagenCargada) {
         alert("Primero tenés que cargar una imagen.");
