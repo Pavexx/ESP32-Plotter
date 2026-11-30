@@ -45,10 +45,7 @@ void Steppers::controlManual(FastAccelStepper *stepper, int16_t valorJoystick) {
 }
 
 void Steppers::cero() {
-    pasosCero[0] = stepperL->getPositionAfterCommandsCompleted();
-    pasosCero[1] = stepperR->getPositionAfterCommandsCompleted();
-    planner.syncFromSteppers();
-    Serial.println("cero = l:"+String(pasosCero[0])+" r:"+String(pasosCero[1]));
+    planner.setCurrentPosition({ 0 });
 }
 
 //https://github.com/gin66/FastAccelStepper/blob/master/examples/NaxesAFAP/NaxesAFAP.ino

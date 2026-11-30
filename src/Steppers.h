@@ -19,6 +19,5 @@ public:
     void dibujarPrueba();
     FastAccelStepper *stepperL;
     FastAccelStepper *stepperR;
-    int32_t pasosCero[2] = {0};
 private:
 };
