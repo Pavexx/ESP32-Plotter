@@ -73,6 +73,7 @@ void App::dibujarGcode(const char* direccion) {
         Serial.print(": ");
         Serial.println(linea);
         ejecutarComando(linea);
+        if (revisarParada()) return;
     }
     steppers.terminarTrazo();
     Serial.println("finalizado");
@@ -139,5 +140,15 @@ void App::ejecutarComando(char* linea) {
             Serial.println("Bajando Lapiz");
             servo.bajarLapiz();
         break;
+    }
+}
+
+// Activar parada de emergencia si el boton 2 fué presionado
+bool App::revisarParada() {
+    if (jstk.boton2Presionado()) {
+        Serial.printf("- PARADA DE EMERGENCIA -");
+        steppers.detener();
+        sd.cerrar();
+        return true;
     }
 }

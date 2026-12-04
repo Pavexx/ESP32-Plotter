@@ -9,6 +9,7 @@ public:
     void calibrar();
     void dibujarGcode(const char* direccion);
     void ejecutarComando(char* comando);
+    bool revisarParada();
 private:
     int8_t _estado = 0;
     uint16_t i = 0;

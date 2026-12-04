@@ -12,6 +12,7 @@ public:
     void iniciar();
     void controlManual(FastAccelStepper *stepper, int16_t valorJoystick);
     void cero();
+    void detener();
     bool sumarPlaner(int32_t* objetivo, uint16_t& i, uint16_t total);
     bool sumarPlaner(int32_t* objetivo);
     void pumpear();

@@ -48,6 +48,10 @@ void Steppers::cero() {
     planner.setCurrentPosition({ 0 });
 }
 
+void Steppers::detener() {
+    planner.emergencyStop();
+}
+
 //https://github.com/gin66/FastAccelStepper/blob/master/examples/NaxesAFAP/NaxesAFAP.ino
 bool Steppers::sumarPlaner(int32_t* objetivo, uint16_t& in, uint16_t total) {
     if (in < total) {
