@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <GCodeParser.h>
+#include "Configuracion.h"
 
 enum Comando {
     CMD_UNKNOWN = 0,
@@ -20,4 +21,9 @@ public:
 
 private:
     GCodeParser parser;
+    // Escala y desplazamiento usado para los gcodes
+    float GCODE_EscalaX = 1.0f;
+    float GCODE_EscalaY = 1.0f;
+    float GCODE_DesplazamientoX = 0.0f;
+    float GCODE_DesplazamientoY = Config::Alto_Hoja/2;
 };

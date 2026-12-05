@@ -1,5 +1,4 @@
 #include "GCodes.h"
-#include "Configuracion.h"
 
 int GCodes::obtenerComando(char* line) {
     parser.ParseLine(line);
@@ -37,8 +36,8 @@ bool GCodes::obtenerXY(char* line, float& x, float& y) {
 
     if (!parser.HasWord('X') || !parser.HasWord('Y')) return false;
 
-    x = Config::GCODE_DesplazamientoX + (Config::GCODE_EscalaX * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
-    y = Config::GCODE_DesplazamientoY + (Config::GCODE_EscalaY * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
+    x = GCODE_DesplazamientoX + (GCODE_EscalaX * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
+    y = GCODE_DesplazamientoY + (GCODE_EscalaY * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
     return true;
 }
 

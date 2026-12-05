@@ -12,10 +12,4 @@ namespace Config {
     // Dimensiones Hoja
     constexpr float Ancho_Hoja = 210.0f;
     constexpr float Alto_Hoja = 297.0f;
-
-    // Escala y desplazamiento usado para los gcodes
-    constexpr float GCODE_EscalaX = 1.0f;
-    constexpr float GCODE_EscalaY = 1.0f;
-    constexpr float GCODE_DesplazamientoX = 0.0f;
-    constexpr float GCODE_DesplazamientoY = 297.0f/2;
 }
