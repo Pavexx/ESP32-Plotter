@@ -10,6 +10,6 @@ namespace Config {
     const IPAddress subnetMask(255, 255, 255, 0);
 
     // Dimensiones Hoja
-    constexpr float Ancho_Hoja = 210.0f;
-    constexpr float Alto_Hoja = 297.0f;
+    constexpr float Ancho_Hoja = 210.0f * 0.95f;
+    constexpr float Alto_Hoja = 297.0f * 0.95f;
 }
