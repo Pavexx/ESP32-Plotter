@@ -36,11 +36,16 @@ bool GCodes::obtenerXY(char* line, float& x, float& y) {
 
     if (!parser.HasWord('X') || !parser.HasWord('Y')) return false;
 
-    x = GCODE_DesplazamientoX + (GCODE_EscalaX * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
-    y = GCODE_DesplazamientoY + (GCODE_EscalaY * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
+    x = GCODE_DesplazamientoX + (GCODE_Escala * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
+    y = GCODE_DesplazamientoY + (GCODE_Escala * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
     return true;
 }
 
 const char* GCodes::obtenerTexto(char* line) {
   return line + 3;
+}
+
+void GCodes::ajustar(float Xmax, float Ymax) {
+    //GCODE_Escala = max((Config::Ancho_Hoja/Xmax), (Config::Alto_Hoja/Ymax));
+    GCODE_Escala = max((Config::Ancho_Hoja/max(Xmax, Config::Ancho_Hoja)), (Config::Alto_Hoja/max(Ymax, Config::Alto_Hoja)));
 }

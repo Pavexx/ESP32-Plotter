@@ -30,7 +30,6 @@ void App::iniciar() {
     steppers.cero();
     //calibrar();
     //sd.listarGcodes(Serial);
-    // sd.dryRun("/Plotter.gcode");
     // dibujarGcode("/Plotter.gcode");
 }
 
@@ -80,7 +79,6 @@ void App::dibujarGcode(const char* direccion) {
     steppers.terminarTrazo();
     Serial.println("finalizado");
     sd.cerrar();
-    
 }
 
 void App::ejecutarComando(char* linea) {
@@ -146,6 +144,12 @@ void App::ejecutarComando(char* linea) {
             servo.bajarLapiz();
         break;
     }
+}
+
+void App::ajustarEscala(const char* direccion) {
+    float Xmax, Ymax;
+    sd.dryRun(direccion, Xmax, Ymax);
+    gcode.ajustar(Xmax, Ymax);
 }
 
 // Activar parada de emergencia si el boton 2 fué presionado

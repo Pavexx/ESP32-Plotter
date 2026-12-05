@@ -18,12 +18,12 @@ public:
     int obtenerComando(char* line);
     bool obtenerXY(char* line, float& x, float& y);
     const char* obtenerTexto(char* line);
+    void ajustar(float X, float Y);
 
 private:
     GCodeParser parser;
     // Escala y desplazamiento usado para los gcodes
-    float GCODE_EscalaX = 1.0f;
-    float GCODE_EscalaY = 1.0f;
+    float GCODE_Escala = 1.0f;
     float GCODE_DesplazamientoX = 0.0f;
     float GCODE_DesplazamientoY = Config::Alto_Hoja/2;
 };
