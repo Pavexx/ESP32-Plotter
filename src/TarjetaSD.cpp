@@ -64,7 +64,7 @@ bool TarjetaSD::esGcode(const char* nombre) {
     return strcasecmp(extension, ".gcode") == 0;
 }
 
-void TarjetaSD::dryRun(const char* direccion) {
+uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
     if (!abrir(direccion)) {
         return;
     }
@@ -73,13 +73,22 @@ void TarjetaSD::dryRun(const char* direccion) {
 
     char linea[128];
     uint32_t numero = 0;
+    Xmax = 0, Ymax = 0;
 
-    while (leerSiguienteLinea(linea, sizeof(linea)) && numero < 100) {
+    while (leerSiguienteLinea(linea, sizeof(linea))) {
         Serial.print(numero++);
         Serial.print(": ");
         Serial.println(linea);
+
+        if (gcodes.obtenerComando(linea) == CMD_G0_G1) {
+            float X, Y;
+            gcodes.obtenerXY(linea, X, Y);
+            Xmax = max(Xmax, abs(X));
+            Ymax = max(Ymax, abs(Y));
+        }
     }
 
     Serial.println("finalizado");
     cerrar();
+    return numero;
 }

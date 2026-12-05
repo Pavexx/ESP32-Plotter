@@ -12,7 +12,7 @@ public:
     bool leerSiguienteLinea(char *out, size_t outSize);
     bool escribirLinea(const char* direccion, const char* linea);
     bool crearVacio(const char* direccion);
-    void dryRun(const char* direccion);
+    uint32_t dryRun(const char* direccion, float& Xmax, float& Ymax);
 private:
     File _readFile;
     bool esGcode(const char* nombre);
