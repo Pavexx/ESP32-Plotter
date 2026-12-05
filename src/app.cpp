@@ -53,6 +53,8 @@ void App::calibrar() {
         jstk.valoresXY(velL, velR);
         steppers.controlManual(steppers.stepperL, velL);
         steppers.controlManual(steppers.stepperR, velR);
+        revisarParada();
+        if (_parada) return;
         usleep(100000);
     }
     steppers.cero();
@@ -108,6 +110,7 @@ void App::ejecutarComando(char* linea) {
                 PasosIntermedio(a, lr[0], lr[1]);
                 while (!steppers.sumarPlaner(lr)) {
                     steppers.pumpear();
+                    if (revisarParada()) return;
                 }
             }
             Serial.println("- terminó");
@@ -118,6 +121,7 @@ void App::ejecutarComando(char* linea) {
             servo.subirLapiz();
             while (!steppers.sumarPlaner(lr)) {
                 steppers.pumpear();
+                if (revisarParada()) return;
             }
         break;
 
@@ -127,7 +131,8 @@ void App::ejecutarComando(char* linea) {
             jstk.boton1Presionado();
             while (!jstk.boton1Presionado()) {
                 Serial.print(".");
-                sleep(1);
+                usleep(300000);
+                if (revisarParada()) return;
             }
         break;
 
@@ -149,6 +154,7 @@ bool App::revisarParada() {
         Serial.printf("- PARADA DE EMERGENCIA -");
         steppers.detener();
         sd.cerrar();
+        _parada = true;
         return true;
     }
 }

@@ -12,5 +12,6 @@ public:
     bool revisarParada();
 private:
     int8_t _estado = 0;
+    bool _parada = false;
     uint16_t i = 0;
 };
