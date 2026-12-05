@@ -25,5 +25,5 @@ private:
     // Escala y desplazamiento usado para los gcodes
     float GCODE_Escala = 1.0f;
     float GCODE_DesplazamientoX = 0.0f;
-    float GCODE_DesplazamientoY = Config::Alto_Hoja/2;
+    float GCODE_DesplazamientoY = 0.0f;
 };
