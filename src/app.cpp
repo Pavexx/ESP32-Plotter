@@ -45,7 +45,7 @@ void App::ciclo() {
 
 void App::calibrar() {
     Serial.println("Iniciando cereado");
-    tft.dibujarUI(3);
+    tft.dibujarUI(TFT_Calibracion);
     while (!jstk.boton1Presionado()) {
         jstk.monitorear();
         int16_t velL, velR;
@@ -156,8 +156,9 @@ void App::ajustarEscala(const char* direccion) {
 bool App::revisarParada() {
     if (jstk.boton2Presionado()) {
         Serial.printf("- PARADA DE EMERGENCIA -");
-        steppers.detener();
+        tft.dibujarUI(TFT_Parada);
         sd.cerrar();
+        steppers.detener();
         _parada = true;
         return true;
     }
