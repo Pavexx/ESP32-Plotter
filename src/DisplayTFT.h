@@ -12,6 +12,12 @@ enum EstadoTFT {
     TFT_Parada      = 5
 };
 
+namespace Color {
+  constexpr uint16_t Azul    = 0x0014;
+  constexpr uint16_t Blanco  = 0xFFFF;
+  constexpr uint16_t Naranja = 0xFC00;
+}
+
 class DisplayTFT {
 public:
     DisplayTFT();
@@ -24,4 +30,5 @@ private:
     Adafruit_ST7735 tft;
     const uint8_t alto = 160;
     const uint8_t ancho = 128;
+    int _estadoAnterior = 0;
 };

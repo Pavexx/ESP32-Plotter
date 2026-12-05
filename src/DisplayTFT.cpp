@@ -11,11 +11,11 @@ DisplayTFT::DisplayTFT()
 void DisplayTFT::iniciar() {
     Serial.println("Iniciando TFT...");
     tft.initR(INITR_BLACKTAB);
-    tft.fillScreen(ST77XX_WHITE);
+    tft.fillScreen(Color::Blanco);
     //tft.setRotation(1);
     tft.setTextWrap(false); //texto por defecto (se puede cambiar)
     tft.setTextSize(1);
-    tft.setTextColor(ST77XX_WHITE);
+    tft.setTextColor(Color::Azul);
     Serial.println("Display TFT Iniciado");
 }
 void DisplayTFT::dibujarPreview() {
@@ -28,11 +28,14 @@ void DisplayTFT::dibujarPreview() {
     }
 }
 void DisplayTFT::dibujarUI(int8_t estado, int8_t i) {
+    if (estado != _estadoAnterior) {
+        tft.fillScreen(Color::Blanco);
+        _estadoAnterior = estado;
+    }
     switch (estado) {
     case 1:
-        //tft.fillScreen(0xFFFF);
         tft.setFont(&FreeSansBold12pt7b);
-        tft.setTextColor(0x0014);
+        tft.setTextColor(Color::Azul);
         tft.setCursor(26, 26);
         tft.print("Plotter");
         boton(i==0, 0);
@@ -53,17 +56,17 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
     //tft.fillRoundRect(5, 33+i*41, 120, 40, 7, selecc ? 0xFC00 : 0xFFFF);
     if (select)
     {
-        tft.fillRoundRect(5, 33+n*41, 120, 40, 7, 0xFC00);
+        tft.fillRoundRect(5, 33+n*41, 120, 40, 7, Color::Naranja);
     } else {
-        tft.drawRoundRect(5, 33, 120, 40, 7, 0xFFFF);
-        tft.drawRoundRect(6, 34, 118, 38, 8, 0xFFFF);
-        tft.drawRoundRect(5, 33, 120, 40, 9, 0xFFFF);
-        tft.drawRoundRect(5, 33, 120, 40, 10, 0xFFFF);
+        tft.drawRoundRect(5, 33, 120, 40, 7, Color::Blanco);
+        tft.drawRoundRect(6, 34, 118, 38, 8, Color::Blanco);
+        tft.drawRoundRect(5, 33, 120, 40, 9, Color::Blanco);
+        tft.drawRoundRect(5, 33, 120, 40, 10, Color::Blanco);
     }
     
-    tft.fillRoundRect(7, 35+n*41, 116, 36, 7, 0x0014);
+    tft.fillRoundRect(7, 35+n*41, 116, 36, 7, Color::Azul);
     tft.setFont(&FreeSansBold9pt7b);
-    tft.setTextColor(selecc ? 0xFC00 : 0xFFFF);
+    tft.setTextColor(selecc ? Color::Naranja : Color::Blanco);
     switch (n) {
     case 0:
         tft.setCursor(33, 58);
