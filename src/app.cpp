@@ -104,17 +104,17 @@ void App::ejecutarComando(char* linea) {
             // Serial.println(xy[1]);
             
             
-            XYaPasos(xy[0], xy[1], lr[0], lr[1]);
-            steppers.sumarPlaner(lr);
+            // XYaPasos(xy[0], xy[1], lr[0], lr[1]);
+            // steppers.sumarPlaner(lr);
 
-            // segmentos = CantSegmentos(xy[0], xy[1]);
+            segmentos = CantSegmentos(xy[0], xy[1]);
 
-            // for (int a = 1; a <= segmentos; a++) {
-            //     steppers.pumpear();
-            //     PasosIntermedio(a, lr[0], lr[1]);
-            //     steppers.sumarPlaner(lr);
-            //     if (revisarParada()) return;
-            // }
+            for (int a = 1; a <= segmentos; a++) {
+                steppers.pumpear();
+                PasosIntermedio(a, lr[0], lr[1]);
+                steppers.sumarPlaner(lr);
+                if (revisarParada()) return;
+            }
             // Serial.println("- terminó");
         break;
 
@@ -129,11 +129,11 @@ void App::ejecutarComando(char* linea) {
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
             jstk.boton1Presionado();
-            // while (!jstk.boton1Presionado()) {
-            //     Serial.print(".");
-            //     usleep(300000);
-            //     if (revisarParada()) return;
-            // }
+            while (!jstk.boton1Presionado()) {
+                Serial.print(".");
+                usleep(300000);
+                if (revisarParada()) return;
+            }
         break;
 
         case CMD_Subir:
