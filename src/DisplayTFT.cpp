@@ -27,13 +27,14 @@ void DisplayTFT::dibujarPreview() {
         }
     }
 }
-void DisplayTFT::dibujarUI(int8_t estado, int8_t i) {
+void DisplayTFT::dibujarUI(int8_t estado, u_int32_t i, u_int32_t tot) {
+    float p;
     if (estado != _estadoAnterior) {
         tft.fillScreen(Color::Blanco);
         _estadoAnterior = estado;
     }
     switch (estado) {
-    case 1:
+    case TFT_Inicio:
         tft.setFont(&FreeSansBold12pt7b);
         tft.setTextColor(Color::Azul);
         tft.setCursor(26, 26);
@@ -42,13 +43,39 @@ void DisplayTFT::dibujarUI(int8_t estado, int8_t i) {
         boton(i==1, 1);
         boton(i==2, 2);
         break;
-    case 2:
+    case TFT_GCodes:
         /* code */
         break;
-    case 3:
+    case TFT_Preview:
+        dibujarPreview();
+        break;
+    case TFT_Calibracion:
         /* code */
         break;
-    default:
+    case TFT_Dibujando:
+        p = i / tot;
+        tft.setFont(&FreeSansBold12pt7b);
+        tft.setTextColor(Color::Azul);
+        tft.setCursor(4, 30);
+        tft.print("Dibujando");
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setCursor(15, 63);
+        tft.print("Linea:");
+        tft.fillRect(14, 71, 80, 13, Color::Blanco);
+        tft.setCursor(13, 83);
+        tft.print(i);
+        tft.setCursor(13, 100);
+        tft.print("de ");
+        tft.print(tot);
+        tft.fillRoundRect(14, 121, p*100, 23, 3, Color::Naranja);
+        tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
+        tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
+        break;
+    case TFT_Parada:
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Naranja);
+        tft.setCursor(9, 30);
+        tft.print("Deteniendo...");
         break;
     }
 }

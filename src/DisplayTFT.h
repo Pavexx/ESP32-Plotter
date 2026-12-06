@@ -22,7 +22,7 @@ class DisplayTFT {
 public:
     DisplayTFT();
     void iniciar();
-    void dibujarUI(int8_t estado, int8_t i = 0);
+    void dibujarUI(int8_t estado, u_int32_t i = 0, u_int32_t tot = 1);
     void dibujarPreview();
 
 private:
