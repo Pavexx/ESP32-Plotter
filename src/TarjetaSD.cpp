@@ -66,7 +66,7 @@ bool TarjetaSD::esGcode(const char* nombre) {
 
 uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
     if (!abrir(direccion)) {
-        return;
+        return 0;
     }
 
     Serial.println("iniciando dry run");
