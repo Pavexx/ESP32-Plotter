@@ -27,10 +27,10 @@ void App::iniciar() {
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-    steppers.cero();
     //calibrar();
-    //sd.listarGcodes(Serial);
-    // dibujarGcode("/Plotter.gcode");
+    steppers.cero();
+    ajustarEscala("/A4.gcode");
+    dibujarGcode("/A4.gcode");
 }
 
 void App::ciclo() {
@@ -68,11 +68,13 @@ void App::dibujarGcode(const char* direccion) {
     Serial.println(direccion);
 
     char linea[128];
-    int i = 0;
+    uint32_t i = 0;
     while (sd.leerSiguienteLinea(linea, sizeof(linea))) {
         Serial.print(i++);
         Serial.print(": ");
         Serial.println(linea);
+        steppers.pumpear();
+        tft.dibujarUI(TFT_Dibujando, i, _lineas);
         ejecutarComando(linea);
         if (revisarParada()) return;
     }
@@ -85,10 +87,10 @@ void App::ejecutarComando(char* linea) {
     float xy[2] = {0};
     int32_t lr[2] = {0};
     int16_t segmentos;
-
+    steppers.pumpear();
     uint8_t cmd = gcode.obtenerComando(linea);
 
-    if (cmd>1) {    //si no es un comando de movimiento espera a que termine
+    if (cmd>2) {    //si no es un comando de movimiento espera a que termine
         steppers.terminarTrazo();
     }
     
@@ -96,42 +98,42 @@ void App::ejecutarComando(char* linea) {
         case CMD_G0_G1:
             gcode.obtenerXY(linea, xy[0], xy[1]);
 
-            Serial.print("Yendo a X:");
-            Serial.print(xy[0]);
-            Serial.print(" | Y:");
-            Serial.println(xy[1]);
+            // Serial.print("Yendo a X:");
+            // Serial.print(xy[0]);
+            // Serial.print(" | Y:");
+            // Serial.println(xy[1]);
+            
+            
+            XYaPasos(xy[0], xy[1], lr[0], lr[1]);
+            steppers.sumarPlaner(lr);
 
-            segmentos = CantSegmentos(xy[0], xy[1]);
+            // segmentos = CantSegmentos(xy[0], xy[1]);
 
-            for (int a = 1; a <= segmentos; a++) {
-
-                PasosIntermedio(a, lr[0], lr[1]);
-                while (!steppers.sumarPlaner(lr)) {
-                    steppers.pumpear();
-                    if (revisarParada()) return;
-                }
-            }
-            Serial.println("- terminó");
+            // for (int a = 1; a <= segmentos; a++) {
+            //     steppers.pumpear();
+            //     PasosIntermedio(a, lr[0], lr[1]);
+            //     steppers.sumarPlaner(lr);
+            //     if (revisarParada()) return;
+            // }
+            // Serial.println("- terminó");
         break;
 
         case CMD_G28:
             Serial.println("Yendo a home");
             servo.subirLapiz();
-            while (!steppers.sumarPlaner(lr)) {
-                steppers.pumpear();
-                if (revisarParada()) return;
-            }
+            steppers.sumarPlaner(lr);
+
         break;
 
         case CMD_M0:
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
             jstk.boton1Presionado();
-            while (!jstk.boton1Presionado()) {
-                Serial.print(".");
-                usleep(300000);
-                if (revisarParada()) return;
-            }
+            // while (!jstk.boton1Presionado()) {
+            //     Serial.print(".");
+            //     usleep(300000);
+            //     if (revisarParada()) return;
+            // }
         break;
 
         case CMD_Subir:
@@ -147,19 +149,23 @@ void App::ejecutarComando(char* linea) {
 }
 
 void App::ajustarEscala(const char* direccion) {
+    Serial.println("Ajustando escala");
     float Xmax, Ymax;
-    sd.dryRun(direccion, Xmax, Ymax);
+    _lineas = sd.dryRun(direccion, Xmax, Ymax);
     gcode.ajustar(Xmax, Ymax);
+    Serial.print("Cant de lineas: ");
+    Serial.println(_lineas);
 }
 
 // Activar parada de emergencia si el boton 2 fué presionado
 bool App::revisarParada() {
     if (jstk.boton2Presionado()) {
-        Serial.printf("- PARADA DE EMERGENCIA -");
+        Serial.println("- PARADA DE EMERGENCIA -");
         tft.dibujarUI(TFT_Parada);
         sd.cerrar();
         steppers.detener();
         _parada = true;
         return true;
     }
+    return false;
 }

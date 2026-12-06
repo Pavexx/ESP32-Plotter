@@ -45,7 +45,8 @@ void Steppers::controlManual(FastAccelStepper *stepper, int16_t valorJoystick) {
 }
 
 void Steppers::cero() {
-    planner.setCurrentPosition({ 0 });
+    int32_t origen[2] = {0, 0};
+    planner.setCurrentPosition(origen);
 }
 
 void Steppers::detener() {
@@ -63,34 +64,107 @@ bool Steppers::sumarPlaner(int32_t* objetivo, uint16_t& in, uint16_t total) {
             }
         }
     }
-    planner.pump();
+    pumpear();
     return (!planner.isBusy() && in >= total);   //true si el planner terminó
 }
 
 bool Steppers::sumarPlaner(int32_t* objetivo) {
-    return (planner.addWaypoint(objetivo));
+    pumpear();
+
+    // Serial.print("bloques: ");
+    // Serial.println(_bloques);
+
+    if (_terminado) {
+        planner.syncFromSteppers();
+        _terminado = false;
+        _bloques = 0;
+    }
+
+    uint8_t lastCont = planner.block_count();
+    uint32_t lastContT = millis();
+
+    while (!planner.addWaypoint(objetivo)) {
+        
+        if (pumpear() == PumpStatus::Error  || planner.isFaulted()) {
+            Serial.print("# ERROR");
+            return false;
+        }
+
+        uint8_t C = planner.block_count();
+
+        if (C != lastCont) {          // the queue is moving, so reset the watchdog
+            lastCont = C;
+            lastContT = millis();
+        }
+
+        if (millis() - lastContT > 2000) {
+            Serial.println("# timeout: sin progreso en la cola");
+            return false;
+        }
+    }
+
+    _bloques++;
+    return true;
 }
 
-void Steppers::pumpear() {
-    planner.pump();
+PumpStatus Steppers::pumpear() {
+    static uint32_t lastTick = 0;
+    uint32_t now = micros();
+    uint32_t gap = now - lastTick;
+    if (gap > _maxGapUs) _maxGapUs = gap;
+    lastTick = now;
+    return planner.pump();
 }
 
 void Steppers::terminarTrazo() {
-    Serial.print("banca que termine");
-    uint32_t start = millis();
-    planner.pump();
+    Serial.println("banca que termine");
+
+    if (_terminado) return;
+
+    _terminado = true;
+    if (_bloques == 0) return;   // nothing was queued, so nothing to end
+
     planner.endPath();
-    while (planner.isBusy() && millis() - start < 2000) {
-        planner.endPath();
-        planner.pump();
+    _bloques = 0;
+    uint32_t start = millis();
+
+    while (millis() - start < 30000) {
+        PumpStatus estado = pumpear();
+        if (estado == PumpStatus::Idle && !planner.isBusy()) {
+            Serial.println("TRAZO FINALIZADO");
+            return;
+        }
+        if (estado == PumpStatus::Stopped) {
+            Serial.println("TRAZO DETENIDO");
+            return;
+        }
+        if (estado == PumpStatus::Error) {
+            Serial.println("TRAZO CON ERROR");   
+            break;
+        }
+        if (estado == PumpStatus::Underrun) {
+            Serial.println("TRAZO UNDERRUN");
+            Serial.print("MAX PUMP TIME: ");
+            Serial.println(_maxGapUs);
+            _maxGapUs = 0;
+            break;
+        }
     }
 
-    if (planner.isBusy()) Serial.println("no se pudo terminar el trazo");
-    else Serial.println(" ... ahora si");
+    Serial.println("timeout o error");
+    Serial.print("bloques: ");
+    Serial.println(_bloques);
     
+    planner.emergencyStop();               // timeout: stop everything, then re-syn
+    uint32_t t = millis();
+    while (planner.isBusy() && millis() - t < 1000) {
+        pumpear();
+    }
+    planner.syncFromSteppers();
+    _terminado = false;
 }
 
-
+// https://github.com/gin66/FastAccelStepper#multi-axis-planner-fasnaxis
 void Steppers::dibujarPrueba() {
     int32_t xy[2] = {0, 0};
     int32_t lr[2] = {0};

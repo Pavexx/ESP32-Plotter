@@ -15,10 +15,13 @@ public:
     void detener();
     bool sumarPlaner(int32_t* objetivo, uint16_t& i, uint16_t total);
     bool sumarPlaner(int32_t* objetivo);
-    void pumpear();
+    PumpStatus pumpear();
     void terminarTrazo();
     void dibujarPrueba();
     FastAccelStepper *stepperL;
     FastAccelStepper *stepperR;
 private:
+    bool _terminado = true;
+    uint16_t _bloques = 0;
+    uint32_t _maxGapUs = 0;
 };

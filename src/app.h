@@ -14,5 +14,6 @@ public:
 private:
     int8_t _estado = 0;
     bool _parada = false;
-    uint16_t i = 0;
+    uint32_t _lineas = 1;
+
 };
