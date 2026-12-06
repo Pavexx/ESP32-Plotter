@@ -22,7 +22,7 @@ class DisplayTFT {
 public:
     DisplayTFT();
     void iniciar();
-    void dibujarUI(int8_t estado, u_int32_t i = 0, u_int32_t tot = 1);
+    void dibujarUI(int8_t estado, uint32_t i = 0, uint32_t tot = 1);
     void dibujarPreview();
 
 private:
@@ -30,5 +30,6 @@ private:
     Adafruit_ST7735 tft;
     const uint8_t alto = 160;
     const uint8_t ancho = 128;
-    int _estadoAnterior = 0;
+    int8_t _estadoAnterior = 0;
+    uint32_t _valorAnterior = 0;
 };

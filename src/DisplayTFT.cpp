@@ -27,12 +27,14 @@ void DisplayTFT::dibujarPreview() {
         }
     }
 }
-void DisplayTFT::dibujarUI(int8_t estado, u_int32_t i, u_int32_t tot) {
+void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
     float p;
+
     if (estado != _estadoAnterior) {
         tft.fillScreen(Color::Blanco);
-        _estadoAnterior = estado;
     }
+    
+
     switch (estado) {
     case TFT_Inicio:
         tft.setFont(&FreeSansBold12pt7b);
@@ -53,21 +55,27 @@ void DisplayTFT::dibujarUI(int8_t estado, u_int32_t i, u_int32_t tot) {
         /* code */
         break;
     case TFT_Dibujando:
-        p = i / tot;
-        tft.setFont(&FreeSansBold12pt7b);
-        tft.setTextColor(Color::Azul);
-        tft.setCursor(4, 30);
-        tft.print("Dibujando");
+        p = (i * 100 / tot);
         tft.setFont(&FreeSansBold9pt7b);
-        tft.setCursor(15, 63);
-        tft.print("Linea:");
-        tft.fillRect(14, 71, 80, 13, Color::Blanco);
+        tft.setTextColor(Color::Azul);
+        tft.fillRect(13, 71, 82, 13, Color::Blanco);
         tft.setCursor(13, 83);
         tft.print(i);
+        tft.fillRoundRect(14, 121, p, 23, 3, Color::Naranja);
+        if (p < 5) tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
+
+        if (estado == _estadoAnterior && i != _valorAnterior) break;
+
+        tft.setCursor(15, 63);
+        tft.print("Linea:");
         tft.setCursor(13, 100);
         tft.print("de ");
         tft.print(tot);
-        tft.fillRoundRect(14, 121, p*100, 23, 3, Color::Naranja);
+
+        tft.setFont(&FreeSansBold12pt7b);
+        tft.setCursor(4, 30);
+        tft.print("Dibujando");
+        
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;
@@ -78,13 +86,13 @@ void DisplayTFT::dibujarUI(int8_t estado, u_int32_t i, u_int32_t tot) {
         tft.print("Deteniendo...");
         break;
     }
+    _estadoAnterior = estado;
+    _valorAnterior = i;
 }
 void DisplayTFT::boton(bool selecc, uint8_t n) {
-    //tft.fillRoundRect(5, 33+i*41, 120, 40, 7, selecc ? 0xFC00 : 0xFFFF);
-    if (select)
-    {
+    if (select) {
         tft.fillRoundRect(5, 33+n*41, 120, 40, 7, Color::Naranja);
-    } else {
+    } else if (n = _valorAnterior){
         tft.drawRoundRect(5, 33, 120, 40, 7, Color::Blanco);
         tft.drawRoundRect(6, 34, 118, 38, 8, Color::Blanco);
         tft.drawRoundRect(5, 33, 120, 40, 9, Color::Blanco);
