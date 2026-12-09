@@ -28,7 +28,7 @@ void DisplayTFT::dibujarPreview() {
     }
 }
 void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
-    float p;
+    int p;
 
     if (estado != _estadoAnterior) {
         tft.fillScreen(Color::Blanco);
@@ -45,15 +45,19 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
         boton(i==1, 1);
         boton(i==2, 2);
         break;
+        
     case TFT_GCodes:
         /* code */
         break;
+    
     case TFT_Preview:
         dibujarPreview();
         break;
+
     case TFT_Calibracion:
         /* code */
         break;
+
     case TFT_Dibujando:
         p = (i * 100 / tot);
         tft.setFont(&FreeSansBold9pt7b);
@@ -79,6 +83,7 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;
+
     case TFT_Parada:
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Naranja);
