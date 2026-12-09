@@ -76,9 +76,11 @@ uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
     Xmax = 0, Ymax = 0;
 
     while (leerSiguienteLinea(linea, sizeof(linea))) {
-        Serial.print(numero++);
-        Serial.print(": ");
-        Serial.println(linea);
+        
+        numero++;
+        // Serial.print(numero++);
+        // Serial.print(": ");
+        // Serial.println(linea);
 
         if (gcodes.obtenerComando(linea) == CMD_G0_G1) {
             float X, Y;
@@ -90,5 +92,11 @@ uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
 
     Serial.println("finalizado");
     cerrar();
+    Serial.print("Cant de lineas: ");
+    Serial.println(numero);
+    Serial.print("X maximo: ");
+    Serial.print(Xmax);
+    Serial.print("  |  Y maximo: ");
+    Serial.println(Ymax);
     return numero;
 }
