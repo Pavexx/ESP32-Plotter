@@ -13,9 +13,9 @@ public:
     bool abrir(const char* direccion);
     void cerrar();
     bool leerLinea(File &file, uint32_t linea, char *out, size_t outSize);
-    bool escribirLinea(const char* direccion, const char* linea);
     bool crear(const String direccion);
-    void escribirRaw(const uint8_t *data, size_t dataSize);
+    void escribir(const uint8_t *data, size_t dataSize);
+    bool escribirLinea(const char* direccion, const char* linea);
     void dryRun(const char* direccion);
 private:
     File _readFile;

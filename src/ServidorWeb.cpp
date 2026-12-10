@@ -117,7 +117,7 @@ void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
     }
 
     if (dataSize) {
-        tarjSD.escribirRaw(data, dataSize);
+        tarjSD.escribir(data, dataSize);
     }
 
     if (final) {
