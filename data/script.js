@@ -73,8 +73,8 @@ function dibujarImagen() {
         const maxX = Math.max(0, (dimensiones.ancho - ANCHO) / 2);
         const maxY = Math.max(0, (dimensiones.alto - ALTO) / 2);
 
-        desplazamientoX = Math.max(-maxX, Math.min(maxX, desplazamientoX));
-        desplazamientoY = Math.max(-maxY, Math.min(maxY, desplazamientoY));
+        desplazamientoX = desplazamientoX * maxX / 200
+        desplazamientoY = desplazamientoY * maxY / 200
     }
 
     // Tamaño en el sistema de coordenadas de la imagen (antes de rotar)
@@ -141,7 +141,7 @@ fileInput.addEventListener("change", function () {
 
 rotacion.addEventListener("click", function () {
     currentRotation = (currentRotation + 90) % 360;
-    dibujarImagen();
+    cambiarModo()
 });
 
 modo.addEventListener("change", cambiarModo);
