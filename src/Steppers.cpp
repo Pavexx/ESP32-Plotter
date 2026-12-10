@@ -2,6 +2,7 @@
 #include "ConfigMovimiento.h"
 #include "Cinematica.h"
 #include "Pines.h"
+#include "Configuracion.h"
 
 FastAccelStepperEngine engine = FastAccelStepperEngine();
 FastAccelStepper* NaxesAFAP_s[2] = {NULL};
@@ -166,14 +167,15 @@ void Steppers::terminarTrazo() {
 
 // https://github.com/gin66/FastAccelStepper#multi-axis-planner-fasnaxis
 void Steppers::dibujarPrueba() {
-    int32_t xy[2] = {0, 0};
-    int32_t lr[2] = {0};
-    XYaPasos(xy[0], xy[1], lr[0], lr[1]);
-    uint16_t i = 0;
-    while (!sumarPlaner(lr, i, 6)){
-            xy[0] = (i==1||i==2) ? -100 : 100;
-            xy[1] = (i==1||i==3) ? 200 : 0;
-            if (i == 5) xy[0] = 0;
-            XYaPasos(xy[0], xy[1], lr[0], lr[1]);
+    const float trazo[][2] = {{-Config::Ancho_Hoja/2, 0}, {-Config::Ancho_Hoja/2, -Config::Alto_Hoja}, {Config::Ancho_Hoja/2, -Config::Alto_Hoja}, {Config::Ancho_Hoja/2, 0}, {0, 0}};
+    int32_t lr[2];
+    uint8_t i = 0;
+    while (i <= 5) {
+        XYaPasos(trazo[i][0], trazo[i][1], lr[0], lr[1]);
+        pumpear();
+        if (sumarPlaner(lr)) {
+            i++;
+        }
     }
+    terminarTrazo();
 }
