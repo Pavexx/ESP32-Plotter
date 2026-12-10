@@ -24,12 +24,11 @@ void App::iniciar() {
     jstk.iniciar();
     servo.iniciar();
     steppers.iniciar();
-    while (!jstk.boton1Presionado()) {}
+    calibrar();
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-    calibrar();
-    steppers.cero();
+
     ajustarEscala("/Espiral.gcode");
     dibujarGcode("/Espiral.gcode");
 }
