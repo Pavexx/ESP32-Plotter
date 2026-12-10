@@ -35,6 +35,7 @@ bool TarjetaSD::abrir(const char* direccion) {
 
 void TarjetaSD::cerrar() {
     if (_readFile) _readFile.close();
+    if (_newFile) _newFile.close();
 }
 
 bool TarjetaSD::leerLinea(File &file, uint32_t linea, char *out, size_t outSize) {
@@ -73,6 +74,17 @@ bool TarjetaSD::esGcode(const char* nombre) {
         return false;
     }
     return strcasecmp(extension, ".gcode") == 0;
+}
+
+bool TarjetaSD::crear(const String direccion) {
+    if (SD.exists(direccion)) SD.remove(direccion);
+    _newFile = SD.open(direccion, FILE_WRITE);
+    return _newFile;
+}
+
+void TarjetaSD::escribirRaw(const uint8_t *data, size_t dataSize) {
+    if (!_newFile) _newFile.write(data, dataSize);
+    else Serial.print("Error escribiendo a la SD");
 }
 
 void TarjetaSD::dryRun(const char* direccion) {

@@ -1,5 +1,8 @@
 #include "Configuracion.h"
 #include "ServidorWeb.h"
+#include "TarjetaSD.h"
+
+TarjetaSD tarjSD;
 
 void ServidorWeb::iniciar(){
     if (Config::AccessPoint) crearAP();
@@ -85,10 +88,40 @@ void ServidorWeb::crearServidorDNS() {
     request->send(LittleFS, "/script.js", "text/javascript");
     });
 
+    server.on("/upload", HTTP_POST, [](AsyncWebServerRequest *request){
+    request->send(200, "text/plain", "OK");
+    },
+    _recibirArchivo);
+
     server.begin();
     Serial.println("Servidor web iniciado");
 }
 
 void ServidorWeb::actualizar() {
     ServidorDNS.processNextRequest();
+}
+
+
+void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
+                                  size_t index, uint8_t *data, size_t dataSize, bool final) {
+
+    if (index == 0) {   // Crear archivo
+        String folder = filename.endsWith(".gcode") ? "/" : "/bin/";
+        String path = folder + filename;
+        bool ok = tarjSD.crear(path);
+
+        if (!ok) {
+        request->send(500, "text/plain", "Could not open file on SD");
+        return;
+        }
+    }
+
+    if (dataSize) {
+        tarjSD.escribirRaw(data, dataSize);
+    }
+
+    if (final) {
+        tarjSD.cerrar();
+        Serial.printf("Upload done: %s (%u bytes)\n", filename.c_str(), index + dataSize);
+    }
 }
