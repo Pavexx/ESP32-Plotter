@@ -15,17 +15,17 @@ TarjetaSD sd;
 
 void setup() {
     Serial.begin(115200);
-    sd.iniciar();
-    //web.iniciar();
-    tft.iniciar();
+    //sd.iniciar();
+    web.iniciar();
+    //tft.iniciar();
     //tft.dibujarPreview();
     //jstk.iniciar();
     //servo.iniciar();
     //steppers.iniciar();
     Serial.println("SETUP TERMINADO");
-    sd.listarGcodes(Serial);
+    //sd.listarGcodes(Serial);
 }
 
 void loop() {
-
+    web.actualizar();
 }

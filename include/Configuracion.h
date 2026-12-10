@@ -9,7 +9,7 @@ namespace Config {
     const IPAddress subnetMask(255, 255, 255, 0);
 
     constexpr bool AccessPoint = true;
-    constexpr bool CaptivePortal_Android = true;
-    constexpr bool CaptivePortal_iPhone = true;
-    constexpr bool CaptivePortal_Windows = true;
+    constexpr bool CaptivePortal_Android = false;
+    constexpr bool CaptivePortal_iPhone = false;
+    constexpr bool CaptivePortal_Windows = false;
 }
