@@ -52,8 +52,7 @@ void App::calibrar() {
         jstk.valoresXY(velL, velR);
         steppers.controlManual(steppers.stepperL, velL);
         steppers.controlManual(steppers.stepperR, velR);
-        revisarParada();
-        if (_parada) return;
+        if (revisarParada()) return;
         usleep(100000);
     }
     steppers.cero();
@@ -165,7 +164,6 @@ bool App::revisarParada() {
         sd.cerrar();
         steppers.detener();
         _parada = true;
-        return true;
     }
-    return false;
+    return _parada;
 }
