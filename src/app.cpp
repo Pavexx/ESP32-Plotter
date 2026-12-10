@@ -24,13 +24,14 @@ void App::iniciar() {
     jstk.iniciar();
     servo.iniciar();
     steppers.iniciar();
+    while (!jstk.boton1Presionado()) {}
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-    //calibrar();
+    calibrar();
     steppers.cero();
-    ajustarEscala("/A4.gcode");
-    dibujarGcode("/A4.gcode");
+    ajustarEscala("/Espiral.gcode");
+    dibujarGcode("/Espiral.gcode");
 }
 
 void App::ciclo() {
@@ -69,11 +70,11 @@ void App::dibujarGcode(const char* direccion) {
     char linea[128];
     uint32_t i = 0;
     while (sd.leerSiguienteLinea(linea, sizeof(linea))) {
+        steppers.pumpear();
+        tft.dibujarUI(TFT_Dibujando, i, _lineas);
         Serial.print(i++);
         Serial.print(": ");
         Serial.println(linea);
-        steppers.pumpear();
-        tft.dibujarUI(TFT_Dibujando, i, _lineas);
         ejecutarComando(linea);
         if (revisarParada()) return;
     }
@@ -91,7 +92,7 @@ void App::ejecutarComando(char* linea) {
 
     if (cmd>2) {    //si no es un comando de movimiento espera a que termine
         steppers.terminarTrazo();
-    }
+     }
     
     switch (cmd) {
         case CMD_G0_G1:
