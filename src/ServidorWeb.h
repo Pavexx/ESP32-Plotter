@@ -14,7 +14,6 @@ public:
     void crearAP();
     void crearServidorDNS();
     void actualizar();
-    IPAddress IP() const;
 private:
     AsyncWebServer server{80};
     DNSServer ServidorDNS;

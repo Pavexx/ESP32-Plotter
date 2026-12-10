@@ -7,4 +7,9 @@ namespace Config {
     const IPAddress IP(4, 3, 2, 1);
     const IPAddress gatewayIP(4, 3, 2, 1);
     const IPAddress subnetMask(255, 255, 255, 0);
+
+    constexpr bool AccessPoint = true;
+    constexpr bool CaptivePortal_Android = true;
+    constexpr bool CaptivePortal_iPhone = true;
+    constexpr bool CaptivePortal_Windows = true;
 }
