@@ -55,25 +55,8 @@ void Steppers::detener() {
 }
 
 //https://github.com/gin66/FastAccelStepper/blob/master/examples/NaxesAFAP/NaxesAFAP.ino
-bool Steppers::sumarPlaner(int32_t* objetivo, uint16_t& in, uint16_t total) {
-    if (in < total) {
-        if (planner.addWaypoint(objetivo)) {
-            Serial.println("yendo a l:"+String(objetivo[0])+" r:"+String(objetivo[1])+" | paso "+String(in));
-            in++;    //si el planner acepta nuevo punto pasa al siguiente
-            if (in >= total) {
-            planner.endPath();
-            }
-        }
-    }
-    pumpear();
-    return (!planner.isBusy() && in >= total);   //true si el planner terminó
-}
-
 bool Steppers::sumarPlaner(int32_t* objetivo) {
     pumpear();
-
-    // Serial.print("bloques: ");
-    // Serial.println(_bloques);
 
     if (_terminado) {
         planner.syncFromSteppers();
@@ -109,11 +92,6 @@ bool Steppers::sumarPlaner(int32_t* objetivo) {
 }
 
 PumpStatus Steppers::pumpear() {
-    static uint32_t lastTick = 0;
-    uint32_t now = micros();
-    uint32_t gap = now - lastTick;
-    if (gap > _maxGapUs) _maxGapUs = gap;
-    lastTick = now;
     return planner.pump();
 }
 
@@ -145,9 +123,6 @@ void Steppers::terminarTrazo() {
         }
         if (estado == PumpStatus::Underrun) {
             Serial.println("TRAZO UNDERRUN");
-            Serial.print("MAX PUMP TIME: ");
-            Serial.println(_maxGapUs);
-            _maxGapUs = 0;
             break;
         }
     }

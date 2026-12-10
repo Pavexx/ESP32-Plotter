@@ -13,7 +13,6 @@ public:
     void controlManual(FastAccelStepper *stepper, int16_t valorJoystick);
     void cero();
     void detener();
-    bool sumarPlaner(int32_t* objetivo, uint16_t& i, uint16_t total);
     bool sumarPlaner(int32_t* objetivo);
     PumpStatus pumpear();
     void terminarTrazo();
@@ -23,5 +22,4 @@ public:
 private:
     bool _terminado = true;
     uint16_t _bloques = 0;
-    uint32_t _maxGapUs = 0;
 };
