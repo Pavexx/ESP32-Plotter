@@ -129,7 +129,7 @@ void App::ejecutarComando(char* linea) {
             jstk.boton1();
             while (!jstk.boton1()) {
                 Serial.print(".");
-                usleep(300000);
+                usleep(100000);
                 if (revisarParada()) return;
             }
         break;
@@ -158,7 +158,7 @@ void App::ajustarEscala(const char* direccion) {
 // Activar parada de emergencia si el boton 2 fué presionado
 bool App::revisarParada() {
     if (jstk.boton2()) {
-        Serial.println("- PARADA DE EMERGENCIA -");
+        Serial.println("\n- PARADA DE EMERGENCIA -");
         tft.dibujarUI(TFT_Parada);
         sd.cerrar();
         steppers.detener();
