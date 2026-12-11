@@ -34,7 +34,7 @@ void Steppers::iniciar() {
 }
 
 void Steppers::controlManual(FastAccelStepper *stepper, int16_t valorJoystick) {
-    int velocidad = abs(map(valorJoystick, -254, 254, -800, 800));
+    int velocidad = abs(map(valorJoystick, -127, 127, -800, 800));
     stepper->setSpeedInHz(velocidad);
     if (valorJoystick > 0) {
     stepper->runForward();   // Positive = forward
