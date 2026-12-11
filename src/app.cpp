@@ -28,7 +28,7 @@ void App::iniciar() {
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-    steppers.dibujarPrueba();
+    //steppers.dibujarPrueba();
     ajustarEscala("/Espiral.gcode");
     dibujarGcode("/Espiral.gcode");
 }
@@ -63,6 +63,7 @@ void App::dibujarGcode(const char* direccion) {
     if (!sd.abrir(direccion)) {
         return;
     }
+    digitalWrite(2, HIGH);
     Serial.print("Empezando a dibujar: ");
     Serial.println(direccion);
 
@@ -77,9 +78,15 @@ void App::dibujarGcode(const char* direccion) {
         ejecutarComando(linea);
         if (revisarParada()) return;
     }
-    steppers.terminarTrazo();
-    Serial.println("finalizado");
     sd.cerrar();
+    digitalWrite(2, LOW);
+
+    char G28[] = "G28";     // Guasada absoluta, peeero funciona
+    ejecutarComando(G28);
+    steppers.terminarTrazo();
+    
+    tft.dibujarUI(TFT_Dibujando, i, _lineas);
+    Serial.println("finalizado");
 }
 
 void App::ejecutarComando(char* linea) {
@@ -89,7 +96,7 @@ void App::ejecutarComando(char* linea) {
     steppers.pumpear();
     uint8_t cmd = gcode.obtenerComando(linea);
 
-    if (cmd>2) {    //si no es un comando de movimiento espera a que termine
+    if (cmd>1) {    //si no es un comando de movimiento espera a que termine
         steppers.terminarTrazo();
      }
     
