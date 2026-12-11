@@ -7,13 +7,13 @@ constexpr int VelocidadMaximaPasoPSeg = 1500;
 constexpr int AceleracionMaxima = 3000;
 
 // Dimensiones de montaje
-constexpr float Distancia_Motores = 700.0f;
+constexpr float Distancia_Motores = 590.0f;
 constexpr float Desfase_Gondola_X = 0.0f;
 constexpr float Desfase_Gondola_Y = 0.0f;
 
 // Posición inicial
-constexpr float Yinicio = 210.0f;
-constexpr float Xinicio = 350.0f;
+constexpr float Yinicio = 200.0f;
+constexpr float Xinicio = 295.0f;
 
 // Propiedades de la Polea y la Correa
 constexpr float Radio_Polea = 9.55f;
