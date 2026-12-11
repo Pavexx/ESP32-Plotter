@@ -4,7 +4,7 @@
 
 // Velocidad y Aceleración
 constexpr int VelocidadMaximaPasoPSeg = 1500;
-constexpr int AceleracionMaxima = 3000;
+constexpr int AceleracionMaxima = 1000;
 
 // Dimensiones de montaje
 constexpr float Distancia_Motores = 590.0f;

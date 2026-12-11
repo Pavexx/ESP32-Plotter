@@ -56,7 +56,6 @@ void Steppers::detener() {
 
 //https://github.com/gin66/FastAccelStepper/blob/master/examples/NaxesAFAP/NaxesAFAP.ino
 bool Steppers::sumarPlaner(int32_t* objetivo) {
-    pumpear();
 
     if (_terminado) {
         planner.syncFromSteppers();
@@ -86,6 +85,7 @@ bool Steppers::sumarPlaner(int32_t* objetivo) {
             return false;
         }
     }
+    pumpear();
 
     _bloques++;
     return true;
@@ -142,15 +142,19 @@ void Steppers::terminarTrazo() {
 
 // https://github.com/gin66/FastAccelStepper#multi-axis-planner-fasnaxis
 void Steppers::dibujarPrueba() {
-    const float trazo[][2] = {{-Config::Ancho_Hoja/2, 0}, {-Config::Ancho_Hoja/2, -Config::Alto_Hoja}, {Config::Ancho_Hoja/2, -Config::Alto_Hoja}, {Config::Ancho_Hoja/2, 0}, {0, 0}};
+    const float trazo[][2] = {{-Config::Ancho_Hoja/2, 0}, {-Config::Ancho_Hoja/2, Config::Alto_Hoja}, {Config::Ancho_Hoja/2, Config::Alto_Hoja}, {Config::Ancho_Hoja/2, 0}, {0, 0}};
     int32_t lr[2];
-    uint8_t i = 0;
-    while (i <= 5) {
+    uint8_t n = sizeof(trazo) / sizeof(trazo[0]);
+
+    for (uint8_t i = 0; i < n; i++) {
+
         XYaPasos(trazo[i][0], trazo[i][1], lr[0], lr[1]);
-        pumpear();
-        if (sumarPlaner(lr)) {
-            i++;
+        if (!sumarPlaner(lr)) {
+            Serial.print("# fallo en waypoint ");
+            Serial.println(i);
+            break;
         }
+
     }
     terminarTrazo();
 }
