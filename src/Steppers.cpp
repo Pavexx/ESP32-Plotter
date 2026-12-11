@@ -46,8 +46,9 @@ void Steppers::controlManual(FastAccelStepper *stepper, int16_t valorJoystick) {
 }
 
 void Steppers::cero() {
-    int32_t origen[2] = {0, 0};
-    planner.setCurrentPosition(origen);
+    stepperL->setPositionAfterCommandsCompleted(0);
+    stepperR->setPositionAfterCommandsCompleted(0);
+    planner.syncFromSteppers();
 }
 
 void Steppers::detener() {
