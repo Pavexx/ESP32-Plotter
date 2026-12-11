@@ -10,14 +10,16 @@ int16_t Segmentos = 0;
 // este modulo calcula la cantidad de pasos necesarios en cada motor
 // para lograr un movimiento lineal en XY
 
+// Posición absoluta se refiere a las coordenadas a partir del motor de la izquierda (derecha y arriba son positivos)
+
 // Calcula el largo de cada correa en MM a partir de coordenadas relativas
 float LargoCorrea(float X, float Y, bool IZQ = true) {
-	const float motorX = IZQ ? 0.0f : Distancia_Motores;
-	const float Px = X + Xinicio - motorX;
-	const float Py = Y + Yinicio;
+	const float motorX = IZQ ? 0.0f : Distancia_Motores;	//Posición en x (absoluta) de el motor
+	const float Px = X + Xinicio - motorX;		//Posición absoluta en X, se resta para simular el cambio de punto de referencia
+	const float Py = Y + Yinicio;				//Posición absoluta en Y
 
 	const float D_sq = Px * Px + Py * Py;
-	const float D = sqrtf(D_sq); 								//Distancia P a centro de motor
+	const float D = sqrtf(D_sq); 				//Distancia entre P y el eje del motor
 	return D;
 
 	const float l = sqrtf(D * D - Radio_Polea_sq);    			//D1 Lapiz-PuntoTang
