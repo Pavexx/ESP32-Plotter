@@ -28,7 +28,7 @@ void App::iniciar() {
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-
+    steppers.dibujarPrueba();
     ajustarEscala("/Espiral.gcode");
     dibujarGcode("/Espiral.gcode");
 }
