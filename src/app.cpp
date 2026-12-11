@@ -48,10 +48,10 @@ void App::calibrar() {
     tft.dibujarUI(TFT_Calibracion);
     while (!jstk.boton1()) {
         jstk.monitorear();
-        int16_t velL, velR;
-        jstk.valoresXY(velL, velR);
-        steppers.controlManual(steppers.stepperL, velL);
-        steppers.controlManual(steppers.stepperR, velR);
+        int16_t velX, velY;
+        jstk.valoresXY(velX, velY);
+        steppers.controlManual(steppers.stepperR, velX);
+        steppers.controlManual(steppers.stepperL, velY);
         if (revisarParada()) return;
         usleep(100000);
     }
