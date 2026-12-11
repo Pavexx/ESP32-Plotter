@@ -37,6 +37,20 @@ bool Joystick::direccion(int8_t& lr, int8_t& ud) {
     return !(jx == 0 && jy == 0);
 }
 
+// true cuando se realiza in input, UD es true = arriba, false = abajo
+bool Joystick::inputUI(bool& UD) {
+    int16_t j = analogRead(PIN_Y);
+
+    UD = j > ValorCentralY;
+    
+    uint32_t now = millis();
+    if (now - _lastDir > 300 && ( j == 4095 || j == 0)) {
+        _lastDir = now;
+        return true;
+    }
+    return false;
+}
+
 bool Joystick::boton1Presionado() {
     bool btnState = !digitalRead(PIN_BTN1);
     return btnState;
