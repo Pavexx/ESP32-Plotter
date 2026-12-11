@@ -53,8 +53,11 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         dibujarPreview();
         break;
 
-    case TFT_Calibracion:
-        /* code */
+    case TFT_Calibracion:   //provisorio
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Naranja);
+        tft.setCursor(9, 30);
+        tft.print("Calibrando...");
         break;
 
     case TFT_Dibujando:
@@ -115,7 +118,7 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;
 
-    case TFT_Parada:
+    case TFT_Parada:   //provisorio
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Naranja);
         tft.setCursor(9, 30);
