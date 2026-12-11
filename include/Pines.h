@@ -10,7 +10,6 @@ constexpr uint8_t TFT_DC  = 13; //A0
 //GPIO19 → SD MISO
 constexpr uint8_t SD_CS  = 22;
 
-constexpr uint8_t PIN_SW  = 4;
 constexpr uint8_t PIN_X  = 34;
 constexpr uint8_t PIN_Y  = 35;
 constexpr uint8_t PIN_BTN1  = 26;
@@ -36,9 +35,9 @@ constexpr uint8_t SERVO_PIN = 25;
 //                   ┃ [ ] GND           GND [ ] ┃             
 //                   ┃ [!] D15           D13 [ ] ┃ TFT_DC (A0) 
 //                   ┃ [!] D2 ○          D12 [!] ┃             
-//       Joystick SW ┃ [ ] D4            D14 [ ] ┃ TFT_RST     
+//                   ┃ [ ] D4            D14 [ ] ┃ TFT_RST     
 //      Motor L STEP ┃ [ ] RX2 (16)      D27 [ ] ┃ Boton 2     
-//       Motor L DIR ┃ [ ] TX2 (17)      D26 [ ] ┃ Boton 1     
+//       Motor L DIR ┃ [ ] TX2 (17)      D26 [ ] ┃ Boton 1 (Switch)
 //                   ┃ [!] D5            D25 [ ] ┃ SERVO       
 //    TFT_SCK+SD_SCK ┃ [ ] D18╶─────────╴D33 [ ] ┃ Motor R DIR 
 //           SD_MISO ┃ [ ] D19           D32 [ ] ┃ Motor R STEP

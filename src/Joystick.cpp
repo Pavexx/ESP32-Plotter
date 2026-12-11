@@ -2,12 +2,11 @@
 #include "Pines.h"
 
 void Joystick::iniciar() {
-    pinMode(PIN_SW, INPUT_PULLUP);
     pinMode(PIN_BTN1, INPUT_PULLUP);
     pinMode(PIN_BTN2, INPUT_PULLUP);
     analogSetAttenuation(ADC_11db);
-    _btn1Estado = false;
-    _btn2Estado = false;
+    _lastBtn1 = false;
+    _lastBtn2 = false;
 }
 
 bool Joystick::valoresXY(int16_t& x, int16_t& y) {
@@ -16,20 +15,16 @@ bool Joystick::valoresXY(int16_t& x, int16_t& y) {
     
     x = mapearADC(jx, ValorCentralX - Tolerancia, ValorCentralX + Tolerancia);
     y = mapearADC(jy, ValorCentralY - Tolerancia, ValorCentralY + Tolerancia);
-    if (switchPresionado()){
-        x = x*2;
-        y = y*2;
-    }
     return !(x == 0 && y == 0);
 }
 
 inline int8_t Joystick::mapearADC(int16_t value, int16_t v1, int16_t v2) {
     if (value < v1) {
-        return -127 + (value * 127) / v1;
+        return -254 + (value * 254) / v1;
     } else if (value < v2) {
         return 0;
     } else {
-        return (value - v2) * 127 / (4095 - v2);
+        return (value - v2) * 254 / (4095 - v2);
     }
 }
 
@@ -42,21 +37,21 @@ bool Joystick::direccion(int8_t& lr, int8_t& ud) {
     return !(jx == 0 && jy == 0);
 }
 
-bool Joystick::switchPresionado() {
-    bool swState = !digitalRead(PIN_SW);
-    return swState;
-}
-
 bool Joystick::boton1Presionado() {
     bool btnState = !digitalRead(PIN_BTN1);
-    bool pressed = btnState && !_btn1Estado;
-    _btn1Estado = btnState;
+    return btnState;
+}
+
+bool Joystick::boton1() {
+    bool btnState = !digitalRead(PIN_BTN1);
+    bool pressed = btnState && !_lastBtn1;
+    _lastBtn1 = btnState;
     return pressed;
 }
-bool Joystick::boton2Presionado() {
+bool Joystick::boton2() {
     bool btnState = !digitalRead(PIN_BTN2);
-    bool pressed = btnState && !_btn2Estado;
-    _btn2Estado = btnState;
+    bool pressed = btnState && !_lastBtn2;
+    _lastBtn1 = btnState;
     return pressed;
 }
 
@@ -68,5 +63,5 @@ void Joystick::monitorear() {
     direccion(LR, UD);
     valoresXY(X, Y);
     String direcc = String(UD)+", "+String(LR);
-    Serial.println("Joystick | X: " + String(X) + "  Y: " + String(Y) + "  REAL | X: " + String(Xr) + "  Y: " + String(Yr) + " | Dir: " + String(direcc) + " | Switch: " + String(switchPresionado())+ " | Boton: " + String(boton1Presionado()));
+    Serial.println("Joystick | X: " + String(X) + "  Y: " + String(Y) + "  REAL | X: " + String(Xr) + "  Y: " + String(Yr) + " | Dir: " + String(direcc) + " | Boton 1: " + String(boton1())+ " | Boton 2: " + String(boton2()));
 }

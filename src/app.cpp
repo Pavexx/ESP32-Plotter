@@ -46,7 +46,7 @@ void App::ciclo() {
 void App::calibrar() {
     Serial.println("Iniciando cereado");
     tft.dibujarUI(TFT_Calibracion);
-    while (!jstk.boton1Presionado()) {
+    while (!jstk.boton1()) {
         jstk.monitorear();
         int16_t velL, velR;
         jstk.valoresXY(velL, velR);
@@ -126,8 +126,8 @@ void App::ejecutarComando(char* linea) {
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
             tft.dibujarUI(TFT_Parada, i, _lineas, gcode.obtenerTexto(linea));
-            jstk.boton1Presionado();
-            while (!jstk.boton1Presionado()) {
+            jstk.boton1();
+            while (!jstk.boton1()) {
                 Serial.print(".");
                 usleep(300000);
                 if (revisarParada()) return;
@@ -157,7 +157,7 @@ void App::ajustarEscala(const char* direccion) {
 
 // Activar parada de emergencia si el boton 2 fué presionado
 bool App::revisarParada() {
-    if (jstk.boton2Presionado()) {
+    if (jstk.boton2()) {
         Serial.println("- PARADA DE EMERGENCIA -");
         tft.dibujarUI(TFT_Parada);
         sd.cerrar();

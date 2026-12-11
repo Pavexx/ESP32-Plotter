@@ -7,13 +7,13 @@ public:
     void iniciar();
     bool direccion(int8_t& lr, int8_t& ud);
     bool valoresXY(int16_t& x, int16_t& y);
-    bool switchPresionado();
     bool boton1Presionado();
-    bool boton2Presionado();
+    bool boton1();
+    bool boton2();
     void monitorear();
 private:
-    bool _btn1Estado;
-    bool _btn2Estado;
+    bool _lastBtn1;
+    bool _lastBtn2;
     inline int8_t mapearADC(int16_t value, int16_t v1, int16_t v2);
     static const int ValorCentralX = 1865;
     static const int ValorCentralY = 1850;
