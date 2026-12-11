@@ -67,7 +67,7 @@ void App::dibujarGcode(const char* direccion) {
     Serial.println(direccion);
 
     char linea[128];
-    uint32_t i = 0;
+    i = 0;
     while (sd.leerSiguienteLinea(linea, sizeof(linea))) {
         steppers.pumpear();
         tft.dibujarUI(TFT_Dibujando, i, _lineas);
@@ -114,19 +114,18 @@ void App::ejecutarComando(char* linea) {
                 steppers.sumarPlaner(lr);
                 if (revisarParada()) return;
             }
-            // Serial.println("- terminó");
         break;
 
         case CMD_G28:
             Serial.println("Yendo a home");
             servo.subirLapiz();
             steppers.sumarPlaner(lr);
-
         break;
 
         case CMD_M0:
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
+            tft.dibujarUI(TFT_Parada, i, _lineas, gcode.obtenerTexto(linea));
             jstk.boton1Presionado();
             while (!jstk.boton1Presionado()) {
                 Serial.print(".");

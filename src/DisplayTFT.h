@@ -9,7 +9,9 @@ enum EstadoTFT {
     TFT_Preview     = 2,
     TFT_Calibracion = 3,
     TFT_Dibujando   = 4,
-    TFT_Parada      = 5
+    TFT_Pausado     = 5,
+    TFT_Terminado   = 6,
+    TFT_Parada      = 7
 };
 
 namespace Color {
@@ -22,7 +24,7 @@ class DisplayTFT {
 public:
     DisplayTFT();
     void iniciar();
-    void dibujarUI(int8_t estado, uint32_t i = 0, uint32_t tot = 1);
+    void dibujarUI(int8_t estado, uint32_t i = 0, uint32_t tot = 1, const char* msj = {});
     void dibujarPreview();
 
 private:

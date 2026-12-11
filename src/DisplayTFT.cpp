@@ -12,11 +12,10 @@ void DisplayTFT::iniciar() {
     Serial.println("Iniciando TFT...");
     tft.initR(INITR_BLACKTAB);
     tft.fillScreen(Color::Blanco);
-    //tft.setRotation(1);
-    tft.setTextWrap(false); //texto por defecto (se puede cambiar)
+    tft.setTextWrap(true);
     tft.setTextSize(1);
-    tft.setTextColor(Color::Azul);
     Serial.println("Display TFT Iniciado");
+    dibujarUI(TFT_Inicio);
 }
 void DisplayTFT::dibujarPreview() {
     Serial.println("Dibujando...");
@@ -27,10 +26,10 @@ void DisplayTFT::dibujarPreview() {
         }
     }
 }
-void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
-    int p;
+void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* msj) {
+    int p = (i * 100 / tot);
 
-    if (estado != _estadoAnterior) {
+    if (estado != _estadoAnterior ) {
         tft.fillScreen(Color::Blanco);
     }
     
@@ -59,7 +58,6 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
         break;
 
     case TFT_Dibujando:
-        p = (i * 100 / tot);
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Azul);
         tft.fillRect(13, 71, 82, 13, Color::Blanco);
@@ -83,6 +81,38 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;
+    
+    case TFT_Pausado:
+        tft.setTextColor(Color::Azul);
+        tft.setFont(&FreeSansBold12pt7b);
+        tft.setCursor(11, 30);
+        tft.print("Pausado");
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Naranja);
+        tft.setCursor(12, 67);
+        tft.print(msj);
+        tft.fillRoundRect(14, 121, p, 23, 3, Color::Naranja);
+        tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
+        tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
+
+    case TFT_Terminado:
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Azul);
+        tft.setCursor(13, 83);
+        tft.print(i);
+        tft.setCursor(15, 63);
+        tft.print("Linea:");
+        tft.setCursor(13, 100);
+        tft.print("de ");
+        tft.print(tot);
+        tft.setTextColor(Color::Naranja);
+        tft.setFont(&FreeSansBold12pt7b);
+        tft.setCursor(4, 30);
+        tft.print("Finalizado");
+        tft.fillRoundRect(14, 121, p, 23, 3, Color::Naranja);
+        tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
+        tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
+        break;
 
     case TFT_Parada:
         tft.setFont(&FreeSansBold9pt7b);
@@ -94,6 +124,7 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot) {
     _estadoAnterior = estado;
     _valorAnterior = i;
 }
+
 void DisplayTFT::boton(bool selecc, uint8_t n) {
     if (select) {
         tft.fillRoundRect(5, 33+n*41, 120, 40, 7, Color::Naranja);
@@ -104,7 +135,7 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
         tft.drawRoundRect(5, 33, 120, 40, 10, Color::Blanco);
     }
     
-    tft.fillRoundRect(7, 35+n*41, 116, 36, 7, Color::Azul);
+    tft.fillRoundRect(7, 35+n*41, 114, 36, 7, Color::Azul);
     tft.setFont(&FreeSansBold9pt7b);
     tft.setTextColor(selecc ? Color::Naranja : Color::Blanco);
     switch (n) {
@@ -114,11 +145,11 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
         break;
     case 1:
         tft.setCursor(33, 99);
-        tft.print("Manual");
+        tft.print("Probar");
         break;
     default:
         tft.setCursor(12, 140);
-        tft.print("Prueba Hoja");
+        tft.print("Informacion");
         break;
     }
 }
