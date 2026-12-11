@@ -36,7 +36,7 @@ bool GCodes::obtenerXY(char* line, float& x, float& y) {
 
     if (!parser.HasWord('X') || !parser.HasWord('Y')) return false;
 
-    x = GCODE_DesplazamientoX + (GCODE_Escala * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
+    x = GCODE_DesplazamientoX + (-GCODE_Escala * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
     y = GCODE_DesplazamientoY + (-GCODE_Escala * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
     return true;
 }
