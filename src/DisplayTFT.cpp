@@ -94,6 +94,7 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.fillRoundRect(14, 121, p, 23, 3, Color::Naranja);
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
+        break;
 
     case TFT_Terminado:
         tft.setFont(&FreeSansBold9pt7b);
