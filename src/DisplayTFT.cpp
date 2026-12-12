@@ -27,12 +27,11 @@ void DisplayTFT::dibujarPreview() {
     }
 }
 void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* msj) {
-    int p = (i * 100 / tot);
+    static int p;
 
     if (estado != _estadoAnterior ) {
         tft.fillScreen(Color::Blanco);
     }
-    
 
     switch (estado) {
     case TFT_Inicio:
@@ -55,12 +54,13 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
 
     case TFT_Calibracion:   //provisorio
         tft.setFont(&FreeSansBold9pt7b);
-        tft.setTextColor(Color::Naranja);
+        tft.setTextColor(Color::Azul);
         tft.setCursor(9, 30);
         tft.print("Calibrando...");
         break;
 
     case TFT_Dibujando:
+        p = (i * 100 / tot);
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Azul);
         tft.fillRect(13, 71, 82, 13, Color::Blanco);
@@ -86,34 +86,35 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         break;
     
     case TFT_Pausado:
+        p = (i * 100 / tot);
         tft.setTextColor(Color::Azul);
         tft.setFont(&FreeSansBold12pt7b);
         tft.setCursor(11, 30);
         tft.print("Pausado");
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Naranja);
-        tft.setCursor(12, 67);
+        tft.setCursor(8, 67);
         tft.print(msj);
         tft.fillRoundRect(14, 121, p, 23, 3, Color::Naranja);
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;
 
-    case TFT_Terminado:
-        tft.setFont(&FreeSansBold9pt7b);
+    case TFT_Terminado: //TODO: añadir tiempo total en vez de cant de lineas
+        // tft.setFont(&FreeSansBold9pt7b);
+        // tft.setTextColor(Color::Azul);
+        // tft.setCursor(13, 83);
+        // tft.print(i);
+        // tft.setCursor(15, 63);
+        // tft.print("Linea:");
+        // tft.setCursor(13, 100);
+        // tft.print("de ");
+        // tft.print(tot);
         tft.setTextColor(Color::Azul);
-        tft.setCursor(13, 83);
-        tft.print(i);
-        tft.setCursor(15, 63);
-        tft.print("Linea:");
-        tft.setCursor(13, 100);
-        tft.print("de ");
-        tft.print(tot);
-        tft.setTextColor(Color::Naranja);
         tft.setFont(&FreeSansBold12pt7b);
         tft.setCursor(4, 30);
         tft.print("Finalizado");
-        tft.fillRoundRect(14, 121, p, 23, 3, Color::Naranja);
+        tft.fillRoundRect(14, 121, 100, 23, 3, Color::Naranja);
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;

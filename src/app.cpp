@@ -85,7 +85,7 @@ void App::dibujarGcode(const char* direccion) {
     ejecutarComando(G28);
     steppers.terminarTrazo();
 
-    tft.dibujarUI(TFT_Terminado, i, _lineas);
+    tft.dibujarUI(TFT_Terminado);
     Serial.println("finalizado");
 }
 
@@ -132,7 +132,7 @@ void App::ejecutarComando(char* linea) {
         case CMD_M0:
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
-            tft.dibujarUI(TFT_Parada, i, _lineas, gcode.obtenerTexto(linea));
+            tft.dibujarUI(TFT_Pausado, i, _lineas, gcode.obtenerTexto(linea));
             jstk.boton1();
             while (!jstk.boton1()) {
                 Serial.print(".");
