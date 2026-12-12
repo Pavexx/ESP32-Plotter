@@ -48,8 +48,8 @@ void App::calibrar() {
         jstk.monitorear();
         int16_t velX, velY;
         jstk.valoresXY(velX, velY);
-        steppers.controlManual(steppers.stepperR, velX);
-        steppers.controlManual(steppers.stepperL, velY);
+        steppers.controlManual(steppers.stepperL, velX);
+        steppers.controlManual(steppers.stepperR, velY);
         if (revisarParada()) return;
         usleep(100000);
     }
