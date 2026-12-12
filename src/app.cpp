@@ -29,15 +29,13 @@ void App::iniciar() {
     Serial.println("SETUP TERMINADO");
     _estado = 1;
     //steppers.dibujarPrueba();
-    ajustarEscala("/Espiral.gcode");
-    dibujarGcode("/Espiral.gcode");
+    ajustarEscala("/A3.gcode");
+    dibujarGcode("/A3.gcode");
 }
 
 void App::ciclo() {
-    servo.bajarLapiz();
     digitalWrite(2, LOW);
     sleep(1);
-    servo.subirLapiz();
     digitalWrite(2, HIGH);
     sleep(2);
 
@@ -58,6 +56,7 @@ void App::calibrar() {
     steppers.cero();
     Serial.println("calibracion terminada, activando planner");
 }
+
 
 void App::dibujarGcode(const char* direccion) {
     if (!sd.abrir(direccion)) {
@@ -104,10 +103,10 @@ void App::ejecutarComando(char* linea) {
         case CMD_G0_G1:
             gcode.obtenerXY(linea, xy[0], xy[1]);
 
-            // Serial.print("Yendo a X:");
-            // Serial.print(xy[0]);
-            // Serial.print(" | Y:");
-            // Serial.println(xy[1]);
+            Serial.print("Yendo a X:");
+            Serial.print(xy[0]);
+            Serial.print(" | Y:");
+            Serial.println(xy[1]);
             
             
             // XYaPasos(xy[0], xy[1], lr[0], lr[1]);
@@ -132,6 +131,7 @@ void App::ejecutarComando(char* linea) {
         case CMD_M0:
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
+            usleep(100000);
             tft.dibujarUI(TFT_Pausado, i, _lineas, gcode.obtenerTexto(linea));
             jstk.boton1();
             while (!jstk.boton1()) {

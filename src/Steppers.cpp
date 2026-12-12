@@ -22,8 +22,8 @@ void Steppers::iniciar() {
     stepperL->setDirectionPin(PIN_LEFT_DIR);
     stepperR->setDirectionPin(PIN_RIGHT_DIR);
     stepperL->setSpeedInHz(VelocidadMaximaPasoPSeg);
-    stepperL->setAcceleration(AceleracionMaxima);
     stepperR->setSpeedInHz(VelocidadMaximaPasoPSeg);
+    stepperL->setAcceleration(AceleracionMaxima);
     stepperR->setAcceleration(AceleracionMaxima);
 
     planner.addAxis(0, stepperL);
@@ -48,9 +48,9 @@ void Steppers::controlManual(FastAccelStepper *stepper, int16_t valorJoystick) {
 void Steppers::cero() {
     stepperL->forceStop();
     stepperR->forceStop();
+    usleep(100000);
     stepperL->setPositionAfterCommandsCompleted(0);
     stepperR->setPositionAfterCommandsCompleted(0);
-    usleep(100000);
 }
 
 void Steppers::detener() {
