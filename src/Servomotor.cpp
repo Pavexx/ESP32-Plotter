@@ -3,8 +3,8 @@
 
 void Servomotor::iniciar() {
   servo.setPeriodHertz(50);
-  servo.attach(SERVO_PIN, 530, 2550);
-  servo.write(Arriba90 ? 90 : 0);
+  servo.attach(SERVO_PIN);
+  subirLapiz();
 }
 
 void Servomotor::probar() {
@@ -24,9 +24,9 @@ for (int pos = 0; pos <= 180; pos += 1) { // goes from 0 degrees to 180 degrees
 }
 
 void Servomotor::subirLapiz() {
-    servo.write(Arriba90 ? 90 : 0);
+    servo.write(arribaMax ? max : min);
 }
 
 void Servomotor::bajarLapiz() {
-    servo.write(Arriba90 ? 0 : 90);
+    servo.write(arribaMax ? min : max);
 }

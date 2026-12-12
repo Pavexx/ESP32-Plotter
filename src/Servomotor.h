@@ -11,8 +11,8 @@ public:
 
 private:
     Servo servo;
-    //int Posicion;
-    
-    bool Arriba90 = true;   
-    //true = 90° arriba y 0° abajo
+    const int max = 60;
+    const int min = 30;
+    const bool arribaMax = true;   
+    //true = maximo arriba y mínimo abajo
 };
