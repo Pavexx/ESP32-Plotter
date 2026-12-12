@@ -5,7 +5,7 @@
 
 class TarjetaSD {
 public:
-    void iniciar();
+    bool iniciar(); //No se inicia en el setup, solo cuando es necesario
     void listarGcodes(Stream& salida);
     bool abrir(const char* direccion);
     void cerrar();

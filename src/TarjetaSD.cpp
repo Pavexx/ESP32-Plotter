@@ -4,15 +4,15 @@
 
 GCodes gcodes;
 
-void TarjetaSD::iniciar() {
+bool TarjetaSD::iniciar() {
     Serial.println("Iniciando SD...");
-    //SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
     bool ok = SD.begin(SD_CS, SPI, 4000000);
     if (!ok) {
         Serial.println("ERROR iniciando SD");
-        return;
+        return false;
     }
     Serial.println("SD iniciada correctamente");
+    return true;
 }
 
 void TarjetaSD::listarGcodes(Stream& salida) {
@@ -29,13 +29,18 @@ void TarjetaSD::listarGcodes(Stream& salida) {
 }
 
 bool TarjetaSD::abrir(const char* direccion) {
-    cerrar();
+    if (!iniciar()) {
+        return false;
+    }
+    
+    _readFile.close();
     _readFile = SD.open(direccion, FILE_READ);
     return (bool)_readFile;
 }
 
 void TarjetaSD::cerrar() {
     if (_readFile) _readFile.close();
+    SD.end();
 }
 
 bool TarjetaSD::leerSiguienteLinea(char *out, size_t outSize) {
