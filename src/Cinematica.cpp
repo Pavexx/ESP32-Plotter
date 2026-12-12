@@ -1,22 +1,25 @@
 #include "Cinematica.h"
 #include "ConfigMovimiento.h"
 
+// MODULO DE CINEMATICA
+// este modulo calcula la cantidad de pasos necesarios en cada motor
+// para lograr un movimiento lineal en XY
+
 float UltimaX, UltimaY = 0;
 float X0, Y0 = 0;
 float dx, dy = 0;
 int16_t Segmentos = 0;
 
-// MODULO DE CINEMATICA
-// este modulo calcula la cantidad de pasos necesarios en cada motor
-// para lograr un movimiento lineal en XY
+float Izq0 = LargoCorrea(0.0f, 0.0f, true);
+float Der0 = LargoCorrea(0.0f, 0.0f, false);
 
 // Posición absoluta se refiere a las coordenadas a partir del motor de la izquierda (derecha y arriba son positivos)
 
 // Calcula el largo de cada correa en MM a partir de coordenadas relativas
-float LargoCorrea(float X, float Y, bool IZQ = true) {
+float LargoCorrea(float X, float Y, bool IZQ) {
 	const float motorX = IZQ ? 0.0f : Distancia_Motores;	//Posición en x (absoluta) de el motor
 	const float Px = X + Xinicio - motorX;		//Posición absoluta en X, se resta para simular el cambio de punto de referencia
-	const float Py = Y + Yinicio;				//Posición absoluta en Y
+	const float Py = Yinicio - Y;				//Posición absoluta en Y
 
 	const float D_sq = Px * Px + Py * Py;
 	const float D = sqrtf(D_sq); 				//Distancia entre P y el eje del motor
@@ -48,6 +51,7 @@ int16_t CantSegmentos(float X, float Y) {
 	dy = Y - Y0;
 	float Distancia = sqrtf(dx * dx + dy * dy);
 	Segmentos = ceilf(Distancia / SegmentoMaximo);
+	if (Segmentos < 1) Segmentos = 1;
 	return Segmentos;
 }
 
