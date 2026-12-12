@@ -84,8 +84,8 @@ void App::dibujarGcode(const char* direccion) {
     char G28[] = "G28";     // Guasada absoluta, peeero funciona
     ejecutarComando(G28);
     steppers.terminarTrazo();
-    
-    tft.dibujarUI(TFT_Dibujando, i, _lineas);
+
+    tft.dibujarUI(TFT_Terminado, i, _lineas);
     Serial.println("finalizado");
 }
 
