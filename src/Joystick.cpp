@@ -18,7 +18,7 @@ bool Joystick::valoresXY(int16_t& x, int16_t& y) {
     return !(x == 0 && y == 0);
 }
 
-inline int8_t Joystick::mapearADC(int16_t value, int16_t v1, int16_t v2) {
+int8_t Joystick::mapearADC(int16_t value, int16_t v1, int16_t v2) {
     if (value < v1) {
         return -127 + (value * 127) / v1;
     } else if (value < v2) {
