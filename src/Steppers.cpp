@@ -64,6 +64,10 @@ bool Steppers::sumarPlaner(int32_t* objetivo) {
         _bloques = 0;
     }
 
+    if (stepperL->getPositionAfterCommandsCompleted() == objetivo[0] &&
+        stepperR->getPositionAfterCommandsCompleted() == objetivo[1]) return true;
+    
+
     uint8_t lastCont = planner.block_count();
     uint32_t lastContT = millis();
 
