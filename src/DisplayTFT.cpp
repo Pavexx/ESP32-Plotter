@@ -54,9 +54,11 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         dibujarPreview();
         break;
 
-    case TFT_Calibracion:   //provisorio
+    case TFT_Calibracion:
         int8_t dy, dx;
-        posJoystick(i, tot, dx, dy);
+        
+        if (posJoystick(i, tot, dx, dy)) break;
+
         tft.fillCircle(64, 80, 29, Color::Blanco);
         tft.fillCircle(64+dx, 80+dy, 15, Color::Azul);
         tft.drawCircle(64, 80, 20, Color::Azul);
@@ -133,7 +135,7 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
         break;
 
-    case TFT_Parada:   //provisorio
+    case TFT_Parada:
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Naranja);
         tft.setCursor(9, 30);
@@ -212,7 +214,10 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
 // L==-1, R==-1 -> dx = 0, dy = -14
 // L==-1, R==1 -> dx = -14, dy = 0
 // L==-1, R==0 -> dx = -10, dy = -10
-void DisplayTFT::posJoystick(int L, int R, int8_t& dx, int8_t& dy) {
+bool DisplayTFT::posJoystick(int L, int R, int8_t& dx, int8_t& dy) {
+
+    if (_posAnterior == L+(R*10)) return false; // crea una especie de "hash" para la dirección
+
     if (L == 0) {
         dx = -R * 10;
         dy = R * 10;
@@ -229,4 +234,7 @@ void DisplayTFT::posJoystick(int L, int R, int8_t& dx, int8_t& dy) {
         dx = dx * 1.4f;
         dy = dy * 1.4f;
     }
+    
+    _posAnterior = L+(R*10);
+    return true;
 }

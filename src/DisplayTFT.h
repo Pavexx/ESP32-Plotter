@@ -32,11 +32,12 @@ public:
 
 private:
     void boton(bool selecc, uint8_t i);
-    void posJoystick(int L, int R, int8_t& dx, int8_t& dy);
+    bool posJoystick(int L, int R, int8_t& dx, int8_t& dy);
     Adafruit_ST7735 tft;
     const uint8_t alto = 160;
     const uint8_t ancho = 128;
     int8_t _estadoAnterior = 0;
     uint32_t _valorAnterior = 0;
     uint32_t _tiempoInicio = 0;
+    int8_t _posAnterior = -100; //valor arbitrario al que no llega el "hash"
 };
