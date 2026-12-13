@@ -110,12 +110,20 @@ void ServidorWeb::actualizar() {
 void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
                                   size_t index, uint8_t *data, size_t dataSize, bool final) {
 
-    if (index == 0) {   // Crear archivo
-        //String folder = filename.endsWith(".gcode") ? "/" : "/bin/";
-        String path = "/" + filename;
-        bool ok = tarjSD.crear(path);
+    if (index == 0) {
+        String f = filename;
+        f.toLowerCase();
 
-        if (!ok) {
+        if (!(f.endsWith(".bin") || f.endsWith(".gcode"))) {
+            request->send(400, "text/plain", "Archivo no permitido");
+            return;
+        }
+
+        String path = "/" + filename;
+
+        if (SD.exists(path)) SD.remove(path);
+
+        if (!tarjSD.crear(path)) {
         request->send(500, "text/plain", "No se ha podido crear el archivo en la SD");
         return;
         }
