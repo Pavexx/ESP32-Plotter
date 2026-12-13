@@ -190,5 +190,5 @@ bool App::revisarParada() {
 void App::dibujarImagen() {
     tft.dibujarUI(TFT_Preview);
     sleep(2);
-    tft.dibujarUI(TFT_Preview, 1);
+    tft.dibujarUI(TFT_Preview);
 }

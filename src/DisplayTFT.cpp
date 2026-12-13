@@ -56,9 +56,10 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         break;
     
     case TFT_Preview:
-        if (estado == _estadoAnterior) break;
-        dibujarPreview();
-        if (i == 0) break;
+        if (estado != _estadoAnterior) {
+            dibujarPreview();
+            break;
+        }
 
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Blanco);
