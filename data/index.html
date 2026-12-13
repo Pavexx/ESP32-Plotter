@@ -39,7 +39,7 @@
     id="canvas"
     width="128"
     height="160"
-    style="image-rendering: pixelated; border: 1px solid black;"
+    style="image-rendering: smooth; border: 1px solid black;"
 ></canvas>
 
 
@@ -51,7 +51,7 @@
                
                 <select id="modo">
                     <option value="crop">Recortar para llenar</option>
-                    <option value="stretch">Estirar a 128x160</option>
+                    <option value="stretch">Estirar para llenar</option>
                 </select>
 
                 <button id="rotacion">
@@ -120,7 +120,7 @@
                 <form method="POST" action="/upload" enctype="multipart/form-data">
                     <input id="subirGCode" type="file" name="upload" multiple accept=".gcode">
                     <br><br>
-                    <button type="submit">Upload</button>
+                    <button type="submit">Subir G-Code</button>
                 </form>
 </form>
 
