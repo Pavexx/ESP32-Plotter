@@ -6,17 +6,9 @@
     <title>Plotter</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
 <body>
-
-
-
-
-
-
-
-
 
 
 
@@ -80,9 +72,12 @@
                     Restablecer
                 </button>
 
+                <form id="subirImagen" method="POST" action="/upload" enctype="multipart/form-data">
+                    <input type="file" name="file" id="imgInput" hidden>
+                </form>
 
-                <button id="autoVertical">
-                    Imprimir
+                <button type="button" onclick="uploadCanvas(document.getElementById('canvas'))">
+                    Subir Imagen
                 </button>
 
                 
@@ -122,8 +117,8 @@
             </div>
 
             <div class="contenido-interno2">
-<form method="POST" action="/upload" enctype="multipart/form-data">
-                    <input id="donadomene" type="file" name="upload" multiple accept=".gcode">
+                <form method="POST" action="/upload" enctype="multipart/form-data">
+                    <input id="subirGCode" type="file" name="upload" multiple accept=".gcode">
                     <br><br>
                     <button type="submit">Upload</button>
                 </form>
