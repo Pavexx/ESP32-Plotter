@@ -7,6 +7,8 @@
 #include <DNSServer.h>
 #include <LittleFS.h>
 
+void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
+                    size_t index, uint8_t *data, size_t dataSize, bool final);
 
 class ServidorWeb {
 public:
@@ -14,7 +16,6 @@ public:
     void crearAP();
     void crearServidorDNS();
     void actualizar();
-    IPAddress IP() const;
 private:
     AsyncWebServer server{80};
     DNSServer ServidorDNS;

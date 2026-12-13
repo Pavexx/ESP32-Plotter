@@ -7,13 +7,18 @@ const rotacion = document.getElementById("rotacion");
 const posX = document.getElementById("posX");
 const posY = document.getElementById("posY");
 const reset = document.getElementById("reset");
-const autoVertical = document.getElementById("autoVertical");
 
 const ANCHO = 128;
 const ALTO = 160;
 
-let imagen = new Image();
+const imagen = new Image();
 let imagenCargada = false;
+let currentRotation = 0;
+
+// Indica si la imagen está girada 90° o 270°
+function esRotada() {
+    return currentRotation === 90 || currentRotation === 270;
+}
 
 // Mostrar las barras de posición solo en modo recorte
 function actualizarControles() {
@@ -26,31 +31,28 @@ function actualizarControles() {
     posY.previousElementSibling.style.display = mostrar ? "block" : "none";
 }
 
-// Calcular dimensiones de la imagen después del escalado
+// Tamaño visual (ya rotado y escalado) que ocupa la imagen en el canvas
 function obtenerDimensiones() {
-    const angulo = Number(rotacion.value);
-    const rotadaHorizontal = angulo === 90 || angulo === 270;
-
-    const anchoOriginal = rotadaHorizontal ? imagen.height : imagen.width;
-    const altoOriginal = rotadaHorizontal ? imagen.width : imagen.height;
-
-    let escalaX = ANCHO / anchoOriginal;
-    let escalaY = ALTO / altoOriginal;
-
-    if (modo.value === "crop") {
-        escalaX = escalaY = Math.max(escalaX, escalaY);
-    } else if (modo.value === "contain") {
-        escalaX = escalaY = Math.min(escalaX, escalaY);
+    if (modo.value === "stretch") {
+        return { ancho: ANCHO, alto: ALTO };
     }
 
+    const anchoOriginal = esRotada() ? imagen.height : imagen.width;
+    const altoOriginal = esRotada() ? imagen.width : imagen.height;
+
+    // crop: cubrir el canvas (puede recortar). Otros modos: ajustar sin distorsionar
+    const combinar = modo.value === "crop" ? Math.max : Math.min;
+    const escala = combinar(ANCHO / anchoOriginal, ALTO / altoOriginal);
+
     return {
-        ancho: anchoOriginal * escalaX,
-        alto: altoOriginal * escalaY
+        ancho: anchoOriginal * escala,
+        alto: altoOriginal * escala
     };
 }
 
 // Dibujar imagen en el canvas
 function dibujarImagen() {
+    
     ctx.clearRect(0, 0, ANCHO, ALTO);
 
     if (!imagenCargada) {
@@ -59,31 +61,24 @@ function dibujarImagen() {
         return;
     }
 
-    const anguloGrados = Number(rotacion.value);
-    const angulo = anguloGrados * Math.PI / 180;
-
+    const angulo = currentRotation * Math.PI / 180;
     const dimensiones = obtenerDimensiones();
-    const anchoDibujo = dimensiones.ancho;
-    const altoDibujo = dimensiones.alto;
 
     let desplazamientoX = Number(posX.value) * ANCHO / 100;
     let desplazamientoY = Number(posY.value) * ALTO / 100;
 
-    // Limitar movimiento para evitar espacios vacíos
+    // Limitar movimiento para evitar espacios vacíos (solo en crop)
     if (modo.value === "crop") {
-        const maxX = Math.max(0, (anchoDibujo - ANCHO) / 2);
-        const maxY = Math.max(0, (altoDibujo - ALTO) / 2);
+        const maxX = Math.max(0, (dimensiones.ancho - ANCHO) / 2);
+        const maxY = Math.max(0, (dimensiones.alto - ALTO) / 2);
 
-        desplazamientoX = Math.max(
-            -maxX,
-            Math.min(maxX, desplazamientoX)
-        );
-
-        desplazamientoY = Math.max(
-            -maxY,
-            Math.min(maxY, desplazamientoY)
-        );
+        desplazamientoX = desplazamientoX * maxX / 200
+        desplazamientoY = desplazamientoY * maxY / 200
     }
+
+    // Tamaño en el sistema de coordenadas de la imagen (antes de rotar)
+    const anchoImagen = esRotada() ? dimensiones.alto : dimensiones.ancho;
+    const altoImagen = esRotada() ? dimensiones.ancho : dimensiones.alto;
 
     ctx.save();
 
@@ -91,33 +86,43 @@ function dibujarImagen() {
     ctx.rect(0, 0, ANCHO, ALTO);
     ctx.clip();
 
-    ctx.translate(
-        ANCHO / 2 + desplazamientoX,
-        ALTO / 2 + desplazamientoY
-    );
-
+    ctx.translate(ANCHO / 2 + desplazamientoX, ALTO / 2 + desplazamientoY);
     ctx.rotate(angulo);
 
-    if (modo.value === "stretch") {
-        ctx.drawImage(
-            imagen,
-            -ANCHO / 2,
-            -ALTO / 2,
-            ANCHO,
-            ALTO
-        );
-    } else {
-        ctx.drawImage(
-            imagen,
-            -anchoDibujo / 2,
-            -altoDibujo / 2,
-            anchoDibujo,
-            altoDibujo
-        );
-    }
+    ctx.drawImage(
+        imagen,
+        -anchoImagen / 2,
+        -altoImagen / 2,
+        anchoImagen,
+        altoImagen
+    );
 
     ctx.restore();
 }
+
+// Al cambiar de modo: reiniciar posición en estirar, actualizar controles y redibujar
+function cambiarModo() {
+    if (modo.value === "stretch") {
+        posX.value = "0";
+        posY.value = "0";
+    }
+
+    actualizarControles();
+    dibujarImagen();
+}
+
+// Handlers de la imagen (se asignan una sola vez)
+imagen.onload = function () {
+    imagenCargada = true;
+    posX.value = "0";
+    posY.value = "0";
+    actualizarControles();
+    dibujarImagen();
+};
+
+imagen.onerror = function () {
+    alert("No se pudo cargar la imagen.");
+};
 
 // Cargar imagen sin rotarla automáticamente
 fileInput.addEventListener("change", function () {
@@ -130,105 +135,70 @@ fileInput.addEventListener("change", function () {
         return;
     }
 
-    const lector = new FileReader();
-
-    lector.onload = function (evento) {
-        imagen.onload = function () {
-            imagenCargada = true;
-
-            // Reiniciar posición sin modificar la rotación seleccionada
-            posX.value = "0";
-            posY.value = "0";
-
-            actualizarControles();
-            dibujarImagen();
-        };
-
-        imagen.onerror = function () {
-            alert("No se pudo cargar la imagen.");
-        };
-
-        imagen.src = evento.target.result;
-    };
-
-    lector.readAsDataURL(archivo);
+    imagen.src = URL.createObjectURL(archivo);
 });
 
-// Actualizar imagen cuando cambian las opciones
-modo.addEventListener("change", function () {
-    actualizarControles();
-    dibujarImagen();
+rotacion.addEventListener("click", function () {
+    currentRotation = (currentRotation + 90) % 360;
+    cambiarModo()
 });
 
-rotacion.addEventListener("change", dibujarImagen);
-posX.addEventListener("input", dibujarImagen);
-posY.addEventListener("input", dibujarImagen);
+modo.addEventListener("change", cambiarModo);
+
+[posX, posY].forEach(function (control) {
+    control.addEventListener("input", dibujarImagen);
+});
 
 // Restablecer los ajustes
 reset.addEventListener("click", function () {
     modo.value = "crop";
-    rotacion.value = "0";
+    currentRotation = 0;
     posX.value = "0";
     posY.value = "0";
 
-    actualizarControles();
-    dibujarImagen();
+    cambiarModo();
 });
 
-// Generar archivo C en formato RGB565
-function generarArchivoC() {
-    const imagenData = ctx.getImageData(0, 0, ANCHO, ALTO);
-    const pixeles = imagenData.data;
 
-    let contenido = "#include <stdint.h>\n\n";
-    contenido += `const uint16_t imagen_plotter[${ANCHO * ALTO}] = {\n`;
+function canvasToRGB565(canvas, littleEndian = true) {
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+  const { data } = ctx.getImageData(0, 0, width, height);
 
-    for (let i = 0; i < pixeles.length; i += 4) {
-        const r = pixeles[i];
-        const g = pixeles[i + 1];
-        const b = pixeles[i + 2];
+  const buffer = new ArrayBuffer(width * height * 2);
+  const view = new DataView(buffer);
 
-        const rgb565 =
-            ((r & 0xF8) << 8) |
-            ((g & 0xFC) << 3) |
-            (b >> 3);
-
-        contenido += `0x${rgb565.toString(16).padStart(4, "0")},`;
-
-        if (((i / 4) + 1) % 8 === 0) {
-            contenido += "\n";
-        }
-    }
-
-    contenido += "\n};\n";
-
-    const blob = new Blob([contenido], {
-        type: "text/plain;charset=utf-8"
-    });
-
-    const url = URL.createObjectURL(blob);
-    const enlace = document.createElement("a");
-
-    enlace.href = url;
-    enlace.download = "imagen_plotter.c";
-
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-
-    URL.revokeObjectURL(url);
+  for (let p = 0, o = 0; p < data.length; p += 4, o += 2) {
+    const r = data[p] >> 3;
+    const g = data[p + 1] >> 2;
+    const b = data[p + 2] >> 3;
+    view.setUint16(o, (r << 11) | (g << 5) | b, littleEndian);
+  }
+  return buffer;
 }
 
-// Botón imprimir
-autoVertical.addEventListener("click", function () {
-    if (!imagenCargada) {
-        alert("Primero tenés que cargar una imagen.");
-        return;
-    }
+function uploadCanvas(canvas, filename = 'img.bin') {
+  const form = document.getElementById('subirImagen');
+  const input = document.getElementById('imgInput');
 
-    dibujarImagen();
-    generarArchivoC();
-});
+  const file = new File([canvasToRGB565(canvas)], filename, { type: 'application/octet-stream' });
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  input.files = transfer.files;
+
+  fetch(form.action, { method: 'POST', body: new FormData(form) })
+    .then(async (res) => {
+      const text = await res.text();
+      if (res.ok) {
+        alert('Archivo subido correctamente');
+      } else {
+        alert('Error: ' + text);
+      }
+    })
+    .catch(() => {
+      alert('Error de conexión');
+    });
+}
 
 // Inicialización
 actualizarControles();

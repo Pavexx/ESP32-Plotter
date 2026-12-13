@@ -9,6 +9,11 @@ namespace Config {
     const IPAddress gatewayIP(4, 3, 2, 1);
     const IPAddress subnetMask(255, 255, 255, 0);
 
+    constexpr bool AccessPoint = true;
+    constexpr bool CaptivePortal_Android = false;
+    constexpr bool CaptivePortal_iPhone = false;
+    constexpr bool CaptivePortal_Windows = false;
+
     // Dimensiones Hoja
     constexpr bool A3_A4 = true;        // Tipo de hoja: true = A3, false = A4
     constexpr float Margenes = 0.90f;
