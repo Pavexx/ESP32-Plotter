@@ -28,8 +28,7 @@ void App::iniciar() {
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-    ajustarEscala("/A3.gcode");
-    dibujarGcode("/A3.gcode");
+    tft.dibujarUI(TFT_Inicio, _ui);
 }
 
 void App::ciclo() {
@@ -66,11 +65,11 @@ void App::dibujarGcode(const char* direccion) {
     Serial.println(direccion);
 
     char linea[128];
-    i = 0;
+    _i = 0;
     while (sd.leerSiguienteLinea(linea, sizeof(linea))) {
         steppers.pumpear();
-        tft.dibujarUI(TFT_Dibujando, i, _lineas);
-        Serial.print(i++);
+        tft.dibujarUI(TFT_Dibujando, _i, _lineas);
+        Serial.print(_i++);
         Serial.print(": ");
         Serial.println(linea);
         ejecutarComando(linea);
@@ -131,7 +130,7 @@ void App::ejecutarComando(char* linea) {
             Serial.println("Esperando a presionar B1");
             servo.subirLapiz();
             usleep(100000);
-            tft.dibujarUI(TFT_Pausado, i, _lineas, gcode.obtenerTexto(linea));
+            tft.dibujarUI(TFT_Pausado, _i, _lineas, gcode.obtenerTexto(linea));
             jstk.boton1();
             while (!jstk.boton1()) {
                 Serial.print(".");
@@ -172,4 +171,10 @@ bool App::revisarParada() {
         _parada = true;
     }
     return _parada;
+}
+
+void App::dibujarImagen() {
+    tft.dibujarUI(TFT_Preview);
+    sleep(2);
+    tft.dibujarUI(TFT_Preview, 1);
 }

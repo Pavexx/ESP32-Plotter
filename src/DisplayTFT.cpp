@@ -41,6 +41,11 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.setTextColor(Color::Azul);
         tft.setCursor(26, 26);
         tft.print("Plotter");
+        if (estado == _estadoAnterior){
+            boton(true, i);
+            boton(false, _valorAnterior);
+            break;
+        }
         boton(i==0, 0);
         boton(i==1, 1);
         boton(i==2, 2);
@@ -51,13 +56,20 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         break;
     
     case TFT_Preview:
+        if (estado == _estadoAnterior) break;
         dibujarPreview();
+        if (i == 0) break;
+
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Blanco);
+        tft.setCursor(0, 0);
+        tft.print("Procesando imagen, puede tardar unos minutos");
         break;
 
     case TFT_Calibracion:
         int8_t dy, dx;
         
-        if (posJoystick(i, tot, dx, dy)) break;
+        if (!posJoystick(i, tot, dx, dy)) break;
 
         tft.fillCircle(64, 80, 29, Color::Blanco);
         tft.fillCircle(64+dx, 80+dy, 15, Color::Azul);
@@ -174,14 +186,14 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
 }
 
 void DisplayTFT::boton(bool selecc, uint8_t n) {
-    if (select) {
-        tft.fillRoundRect(5, 33+n*41, 120, 40, 7, Color::Naranja);
-    } else if (n = _valorAnterior){
-        tft.drawRoundRect(5, 33, 120, 40, 7, Color::Blanco);
-        tft.drawRoundRect(6, 34, 118, 38, 8, Color::Blanco);
-        tft.drawRoundRect(5, 33, 120, 40, 9, Color::Blanco);
-        tft.drawRoundRect(5, 33, 120, 40, 10, Color::Blanco);
-    }
+    // if (select) {
+    //     tft.fillRoundRect(5, 33+n*41, 120, 40, 7, Color::Naranja);
+    // } else if (n = _valorAnterior){
+    //     tft.drawRoundRect(5, 33, 120, 40, 7, Color::Blanco);
+    //     tft.drawRoundRect(6, 34, 118, 38, 8, Color::Blanco);
+    //     tft.drawRoundRect(5, 33, 120, 40, 9, Color::Blanco);
+    //     tft.drawRoundRect(5, 33, 120, 40, 10, Color::Blanco);
+    // }
     
     tft.fillRoundRect(7, 35+n*41, 114, 36, 7, Color::Azul);
     tft.setFont(&FreeSansBold9pt7b);
