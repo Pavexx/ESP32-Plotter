@@ -3,6 +3,7 @@
 #include "TarjetaSD.h"
 
 TarjetaSD tarjSD;
+bool _errorSubida = false;
 
 void ServidorWeb::iniciar(){
     if (Config::AccessPoint) crearAP();
@@ -110,18 +111,24 @@ void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
                                   size_t index, uint8_t *data, size_t dataSize, bool final) {
 
     if (index == 0) {   // Crear archivo
-        String folder = filename.endsWith(".gcode") ? "/" : "/bin/";
-        String path = folder + filename;
+        //String folder = filename.endsWith(".gcode") ? "/" : "/bin/";
+        String path = "/" + filename;
         bool ok = tarjSD.crear(path);
 
         if (!ok) {
-        request->send(500, "text/plain", "Could not open file on SD");
+        request->send(500, "text/plain", "No se ha podido crear el archivo en la SD");
         return;
         }
     }
 
+    if (_errorSubida) {
+        request->send(500, "text/plain", "Error escribiendo a la SD");
+        tarjSD.cerrar();
+        return;
+    }
+
     if (dataSize) {
-        tarjSD.escribir(data, dataSize);
+        _errorSubida = tarjSD.escribir(data, dataSize);
     }
 
     if (final) {
