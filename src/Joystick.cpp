@@ -39,13 +39,16 @@ bool Joystick::direccion(int8_t& lr, int8_t& ud) {
 
 // true cuando se realiza in input, UD es true = arriba, false = abajo
 bool Joystick::inputUI(bool& UD) {
-    int16_t j = analogRead(PIN_Y);
+    int16_t x, y;
+    valoresXY(x, y);
+    int16_t j = x + y / 2;
 
-    UD = j > ValorCentralY;
+    UD = j > 0;
     
     uint32_t now = millis();
-    if (now - _lastDir > 300 && ( j == 4095 || j == 0)) {
+    if (now - _lastDir > 300 && ( j > 60 || j < -60)) {
         _lastDir = now;
+        Serial.println("J: " + String(j));
         return true;
     }
     return false;
