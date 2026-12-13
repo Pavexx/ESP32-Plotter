@@ -37,7 +37,7 @@ bool GCodes::obtenerXY(char* line, float& x, float& y) {
     if (!parser.HasWord('X') || !parser.HasWord('Y')) return false;
 
     x = GCODE_DesplazamientoX + (GCODE_Escala * std::round(parser.GetWordValue('X') * 1000.0f) / 1000.0f);
-    y = GCODE_DesplazamientoY + (-GCODE_Escala * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
+    y = GCODE_DesplazamientoY + (GCODE_InvertidoEnY ? -1 : 1) * (GCODE_Escala * std::round(parser.GetWordValue('Y') * 1000.0f) / 1000.0f);
     return true;
 }
 
@@ -45,7 +45,19 @@ const char* GCodes::obtenerTexto(char* line) {
   return line + 3;
 }
 
-void GCodes::ajustar(float Xmax, float Ymax) {
-    //GCODE_Escala = max((Config::Ancho_Hoja/Xmax), (Config::Alto_Hoja/Ymax));
-    GCODE_Escala = max((Config::Ancho_Hoja/max(Xmax, Config::Ancho_Hoja)), (Config::Alto_Hoja/max(Ymax, Config::Alto_Hoja)));
+void GCodes::ajustar(float Xmax, float Ymax, float Xmin, float Ymin) {
+    const float dx = Xmax - Xmin;
+    const float dy = Ymax - Ymin;
+
+    switch (Config::ajustarHoja) {
+    case 1:
+        GCODE_Escala = max((Config::Ancho_Hoja/max(dx, Config::Ancho_Hoja)), (Config::Alto_Hoja/max(dy, Config::Alto_Hoja)));
+        break;
+    case 2:
+        GCODE_Escala = max((Config::Ancho_Hoja/dx), (Config::Alto_Hoja/dy));
+        break;
+    default:
+        GCODE_Escala = 1;
+        break;
+    }
 }

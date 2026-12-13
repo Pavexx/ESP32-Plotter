@@ -155,9 +155,9 @@ void App::ejecutarComando(char* linea) {
 
 void App::ajustarEscala(const char* direccion) {
     Serial.println("Ajustando escala");
-    float Xmax, Ymax;
-    _lineas = sd.dryRun(direccion, Xmax, Ymax);
-    gcode.ajustar(Xmax, Ymax);
+    float Xmax, Ymax, Xmin, Ymin;
+    _lineas = sd.dryRun(direccion, Xmax, Ymax, Xmin, Ymin);
+    gcode.ajustar(Xmax, Ymax, Xmin, Ymin);
     Serial.print("Cant de lineas: ");
     Serial.println(_lineas);
 }

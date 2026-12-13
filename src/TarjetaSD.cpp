@@ -69,7 +69,7 @@ bool TarjetaSD::esGcode(const char* nombre) {
     return strcasecmp(extension, ".gcode") == 0;
 }
 
-uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
+uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax, float& Xmin, float& Ymin) {
     if (!abrir(direccion)) {
         return 0;
     }
@@ -78,7 +78,7 @@ uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
 
     char linea[128];
     uint32_t numero = 0;
-    Xmax = 0, Ymax = 0;
+    bool primero = true;
 
     while (leerSiguienteLinea(linea, sizeof(linea))) {
         
@@ -90,8 +90,15 @@ uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
         if (gcodes.obtenerComando(linea) == CMD_G0_G1) {
             float X, Y;
             gcodes.obtenerXY(linea, X, Y);
-            Xmax = max(Xmax, abs(X));
-            Ymax = max(Ymax, abs(Y));
+
+            if (primero) {
+                Xmax = Xmin = X;
+                Ymax = Ymin = Y;
+                primero = false;
+            }
+
+            Xmax = max(Xmax, X);
+            Ymax = max(Ymax, Y);
         }
     }
 
@@ -99,9 +106,5 @@ uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax) {
     cerrar();
     Serial.print("Cant de lineas: ");
     Serial.println(numero);
-    Serial.print("X maximo: ");
-    Serial.print(Xmax);
-    Serial.print("  |  Y maximo: ");
-    Serial.println(Ymax);
     return numero;
 }

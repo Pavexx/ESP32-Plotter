@@ -18,7 +18,7 @@ public:
     int obtenerComando(char* line);
     bool obtenerXY(char* line, float& x, float& y);
     const char* obtenerTexto(char* line);
-    void ajustar(float X, float Y);
+    void ajustar(float Xmax, float Ymax, float Xmin, float Ymin);
 
 private:
     GCodeParser parser;
@@ -26,4 +26,5 @@ private:
     float GCODE_Escala = 1.0f;
     float GCODE_DesplazamientoX = 0.0f;
     float GCODE_DesplazamientoY = 0.0f;
+    bool GCODE_InvertidoEnY = true; // si arriba es negativo
 };
