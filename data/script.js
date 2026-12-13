@@ -7,7 +7,6 @@ const rotacion = document.getElementById("rotacion");
 const posX = document.getElementById("posX");
 const posY = document.getElementById("posY");
 const reset = document.getElementById("reset");
-const autoVertical = document.getElementById("autoVertical");
 
 const ANCHO = 128;
 const ALTO = 160;
@@ -160,15 +159,35 @@ reset.addEventListener("click", function () {
     cambiarModo();
 });
 
-// Botón de auto vertical (por ahora solo redibuja)
-autoVertical.addEventListener("click", function () {
-    if (!imagenCargada) {
-        alert("Primero tenés que cargar una imagen.");
-        return;
-    }
 
-    dibujarImagen();
-});
+function canvasToRGB565(canvas, littleEndian = true) {
+  const ctx = canvas.getContext('2d');
+  const { width, height } = canvas;
+  const { data } = ctx.getImageData(0, 0, width, height);
+
+  const buffer = new ArrayBuffer(width * height * 2);
+  const view = new DataView(buffer);
+
+  for (let p = 0, o = 0; p < data.length; p += 4, o += 2) {
+    const r = data[p] >> 3;
+    const g = data[p + 1] >> 2;
+    const b = data[p + 2] >> 3;
+    view.setUint16(o, (r << 11) | (g << 5) | b, littleEndian);
+  }
+  return buffer;
+}
+
+function uploadCanvas(canvas, filename = 'img.bin') {
+  const form = document.getElementById('subirImagen');
+  const input = document.getElementById('imgInput');
+
+  const file = new File([canvasToRGB565(canvas)], filename, { type: 'application/octet-stream' });
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  input.files = transfer.files;
+
+  return fetch(form.action, { method: 'POST', body: new FormData(form) });
+}
 
 // Inicialización
 actualizarControles();
