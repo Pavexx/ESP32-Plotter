@@ -2,14 +2,12 @@
 #include "GCodes.h"
 #include "Pines.h"
 
-//SPIClass sdSPI(VSPI);
+SPIClass sdSPI(VSPI);
 
 GCodes gcodes;
 
 bool TarjetaSD::iniciar() {
     Serial.println("Iniciando SD...");
-    SPI.begin(SD_CS);
-    SPI.setDataMode(SPI_MODE0);
     if (!SD.begin(SD_CS, SPI, 4000000)) {
         Serial.println("ERROR iniciando SD");
         return false;
@@ -55,6 +53,9 @@ bool TarjetaSD::esGcode(const char* nombre) {
 }
 
 bool TarjetaSD::leerSiguienteLinea(char *out, size_t outSize) {
+    if (!iniciar()) {
+        return false;
+    }
     if (out == nullptr || outSize == 0) return false;
     out[0] = '\0';
 
