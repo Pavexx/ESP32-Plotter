@@ -25,6 +25,7 @@ void App::iniciar() {
     servo.iniciar();
     steppers.iniciar();
     calibrar();
+    sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
     tft.dibujarUI(TFT_Inicio, _ui);
@@ -129,7 +130,11 @@ void App::ejecutarComando(char* linea) {
             for (int a = 1; a <= segmentos; a++) {
                 steppers.pumpear();
                 PasosIntermedio(a, lr[0], lr[1]);
-                steppers.sumarPlaner(lr);
+                if (!steppers.sumarPlaner(lr)) {
+                    Serial.print("# fallo en waypoint, terminando trazo y reintentando #");
+                    steppers.terminarTrazo();
+                    steppers.sumarPlaner(lr);
+                } 
                 if (revisarParada()) return;
             }
         break;
@@ -178,10 +183,11 @@ void App::ajustarEscala(const char* direccion) {
 // Activar parada de emergencia si el boton 2 fué presionado
 bool App::revisarParada() {
     if (jstk.boton2()) {
-        Serial.println("\n- PARADA DE EMERGENCIA -");
-        tft.dibujarUI(TFT_Parada);
         sd.cerrar();
+        tft.dibujarUI(TFT_Parada);
         steppers.detener();
+        Serial.println("\n- PARADA DE EMERGENCIA -");
+        digitalWrite(2, LOW);
         _parada = true;
     }
     return _parada;

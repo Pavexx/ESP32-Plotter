@@ -87,7 +87,7 @@ bool Steppers::sumarPlaner(int32_t* objetivo) {
             lastContT = millis();
         }
 
-        if (millis() - lastContT > 2000) {
+        if (millis() - lastContT > 5000) {
             Serial.println("# timeout: sin progreso en la cola");
             return false;
         }
