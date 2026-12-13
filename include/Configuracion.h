@@ -10,8 +10,10 @@ namespace Config {
     const IPAddress subnetMask(255, 255, 255, 0);
 
     // Dimensiones Hoja
-    constexpr bool A3_A4 = false;      // Tipo de hoja: true = A3, false = A4
+    constexpr bool A3_A4 = true;        // Tipo de hoja: true = A3, false = A4
     constexpr float Margenes = 0.90f;
     constexpr float Ancho_Hoja = (A3_A4 ? 297.0f : 210.0f) * Margenes;
     constexpr float Alto_Hoja = (A3_A4 ? 420.0f : 297.0f) * Margenes;
+
+    constexpr int ajustarHoja = 1;      //0 = no ajustar, 1 = ajustar si no entra, 2 = ajustar
 }
