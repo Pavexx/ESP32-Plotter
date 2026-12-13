@@ -21,4 +21,6 @@ namespace Config {
     constexpr float Alto_Hoja = (A3_A4 ? 420.0f : 297.0f) * Margenes;
 
     constexpr int ajustarHoja = 1;      //0 = no ajustar, 1 = ajustar si no entra, 2 = ajustar
+
+    constexpr char direccionImagen[] = "/img.bin";
 }
