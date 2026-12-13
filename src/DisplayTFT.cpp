@@ -1,8 +1,8 @@
 #include "DisplayTFT.h"
 #include "Pines.h"
-#include "Imagen.h"
 #include "Fonts/FreeSansBold9pt7b.h"
 #include "Fonts/FreeSansBold12pt7b.h"
+#include "Dibujo.h"
 
 DisplayTFT::DisplayTFT()
     : tft(TFT_CS, TFT_DC, TFT_RST) {
@@ -22,7 +22,7 @@ void DisplayTFT::dibujarPreview() {
     uint8_t fila, columna;
     for (fila = 0; fila < alto; fila++) {
             for (columna = 0; columna < ancho; columna++) {
-            tft.drawPixel(columna, fila, img[(fila*ancho)+columna]);
+            tft.drawPixel(columna, fila, obtenerPixel(ancho, columna, fila));
         }
     }
 }

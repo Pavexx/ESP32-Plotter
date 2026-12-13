@@ -8,7 +8,8 @@ GCodes gcodes;
 
 bool TarjetaSD::iniciar() {
     Serial.println("Iniciando SD...");
-    SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);    SPI.setDataMode(SPI_MODE0);
+    SPI.begin(SD_CS);
+    SPI.setDataMode(SPI_MODE0);
     if (!SD.begin(SD_CS, SPI, 4000000)) {
         Serial.println("ERROR iniciando SD");
         return false;
@@ -31,6 +32,10 @@ void TarjetaSD::listarGcodes(Stream& salida) {
 }
 
 bool TarjetaSD::abrir(const char* direccion) {
+    if (!iniciar()) {
+        return false;
+    }
+    
     cerrar();
     _readFile = SD.open(direccion, FILE_READ);
     return (bool)_readFile;
@@ -39,6 +44,14 @@ bool TarjetaSD::abrir(const char* direccion) {
 void TarjetaSD::cerrar() {
     if (_readFile) _readFile.close();
     if (_newFile) _newFile.close();
+}
+
+bool TarjetaSD::esGcode(const char* nombre) {
+    const char* extension = strrchr(nombre, '.');
+    if (!extension) {
+        return false;
+    }
+    return strcasecmp(extension, ".gcode") == 0;
 }
 
 bool TarjetaSD::leerSiguienteLinea(char *out, size_t outSize) {
@@ -57,22 +70,6 @@ bool TarjetaSD::leerSiguienteLinea(char *out, size_t outSize) {
     }
     out[i] = '\0';
     return true;
-}
-
-bool TarjetaSD::esGcode(const char* nombre) {
-    const char* extension = strrchr(nombre, '.');
-    if (!extension) {
-        return false;
-    }
-    return strcasecmp(extension, ".gcode") == 0;
-}
-
-bool TarjetaSD::esGcode(const char* nombre) {
-    const char* extension = strrchr(nombre, '.');
-    if (!extension) {
-        return false;
-    }
-    return strcasecmp(extension, ".gcode") == 0;
 }
 
 bool TarjetaSD::crear(const String direccion) {
@@ -90,61 +87,20 @@ bool TarjetaSD::escribir(const uint8_t *data, size_t dataSize) {
     return true;
 }
 
-void TarjetaSD::dryRun(const char* direccion) {
-    if (!abrir(direccion)) {
-        return;
-    }
-    bool fin = false;
-    Serial.println("iniciando dry run");
-    for (int16_t i = 0; !fin; i++) {
-        char* salida;
-        fin = !leerLinea(_readFile, i, salida, 128);
-        Serial.println(salida);
-    }
-    Serial.println("finalizado");
-
-    cerrar();
-}
-bool TarjetaSD::abrir(const char* direccion) {
-    if (!iniciar()) {
-        return false;
-    }
+uint16_t  TarjetaSD::obtenerPixel(const char* direccion, uint16_t ancho, uint16_t X, uint16_t Y)  {
+    if (!_readFile) abrir(direccion);
     
-    _readFile.close();
-    _readFile = SD.open(direccion, FILE_READ);
-    return (bool)_readFile;
-}
+    uint32_t offset = (Y * ancho + X) * 2;
 
-void TarjetaSD::cerrar() {
-    if (_readFile) _readFile.close();
-    SD.end();
-}
+    if (!_readFile.seek(offset)) return 0;
 
-bool TarjetaSD::leerSiguienteLinea(char *out, size_t outSize) {
-    if (out == nullptr || outSize == 0) return false;
-    out[0] = '\0';
-
-    if (!_readFile.available()) return false;   // no more data
-
-    size_t i = 0;
-    while (_readFile.available()) {
-        int c = _readFile.read();
-        if (c < 0) break;                  // read error or EOF
-        if (c == '\r') continue;           // ignore CR in CRLF files
-        if (c == '\n') break;              // end of line
-        if (i < outSize - 1) out[i++] = (char)c;
+    uint8_t buffer[2];
+    if (_readFile.read(buffer, 2) != 2) {
+        return 0;
     }
-    out[i] = '\0';
-    return true;
+    return (uint16_t)((buffer[1] << 8) | buffer[0]);
 }
 
-bool TarjetaSD::esGcode(const char* nombre) {
-    const char* extension = strrchr(nombre, '.');
-    if (!extension) {
-        return false;
-    }
-    return strcasecmp(extension, ".gcode") == 0;
-}
 
 uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax, float& Xmin, float& Ymin) {
     if (!abrir(direccion)) {
@@ -158,11 +114,7 @@ uint32_t TarjetaSD::dryRun(const char* direccion, float& Xmax, float& Ymax, floa
     bool primero = true;
 
     while (leerSiguienteLinea(linea, sizeof(linea))) {
-        
         numero++;
-        // Serial.print(numero++);
-        // Serial.print(": ");
-        // Serial.println(linea);
 
         if (gcodes.obtenerComando(linea) == CMD_G0_G1) {
             float X, Y;
