@@ -82,9 +82,13 @@ bool TarjetaSD::crear(const String direccion) {
     return _newFile;
 }
 
-void TarjetaSD::escribir(const uint8_t *data, size_t dataSize) {
-    if (!_newFile) _newFile.write(data, dataSize);
-    else Serial.print("Error escribiendo a la SD");
+bool TarjetaSD::escribir(const uint8_t *data, size_t dataSize) {
+    if (_newFile) {
+        _newFile.write(data, dataSize);
+        return false;
+    } 
+    Serial.print("Error escribiendo a la SD");
+    return true;
 }
 
 void TarjetaSD::dryRun(const char* direccion) {
