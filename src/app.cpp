@@ -28,28 +28,27 @@ void App::iniciar() {
     sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
-    //steppers.dibujarPrueba();
     ajustarEscala("/A3.gcode");
     dibujarGcode("/A3.gcode");
 }
 
 void App::ciclo() {
+    tft.dibujarUI(TFT_Inicio);
     digitalWrite(2, LOW);
     sleep(1);
     digitalWrite(2, HIGH);
     sleep(2);
-
 }
 
 void App::calibrar() {
     Serial.println("Iniciando cereado");
-    tft.dibujarUI(TFT_Calibracion);
     while (!jstk.boton1()) {
         jstk.monitorear();
         int16_t velX, velY;
         jstk.valoresXY(velX, velY);
         steppers.controlManual(steppers.stepperL, velX);
         steppers.controlManual(steppers.stepperR, velY);
+        tft.dibujarUI(TFT_Calibracion, velX/127, velY/127);
         if (revisarParada()) return;
         usleep(100000);
     }
@@ -155,6 +154,7 @@ void App::ejecutarComando(char* linea) {
 
 void App::ajustarEscala(const char* direccion) {
     Serial.println("Ajustando escala");
+    tft.dibujarUI(TFT_Dryrun);
     float Xmax, Ymax, Xmin, Ymin;
     _lineas = sd.dryRun(direccion, Xmax, Ymax, Xmin, Ymin);
     gcode.ajustar(Xmax, Ymax, Xmin, Ymin);

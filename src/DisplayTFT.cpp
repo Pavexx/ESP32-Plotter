@@ -15,7 +15,7 @@ void DisplayTFT::iniciar() {
     tft.setTextWrap(true);
     tft.setTextSize(1);
     Serial.println("Display TFT Iniciado");
-    dibujarUI(TFT_Inicio);
+    dibujarUI(TFT_Iniciando);
 }
 void DisplayTFT::dibujarPreview() {
     Serial.println("Dibujando...");
@@ -28,6 +28,8 @@ void DisplayTFT::dibujarPreview() {
 }
 void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* msj) {
     static int p;
+    uint32_t mins;
+    float horas;
 
     if (estado != _estadoAnterior ) {
         tft.fillScreen(Color::Blanco);
@@ -53,10 +55,22 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         break;
 
     case TFT_Calibracion:   //provisorio
+        int8_t dy, dx;
+        posJoystick(i, tot, dx, dy);
+        tft.fillCircle(64, 80, 29, Color::Blanco);
+        tft.fillCircle(64+dx, 80+dy, 15, Color::Azul);
+        tft.drawCircle(64, 80, 20, Color::Azul);
+
+        if (estado == _estadoAnterior) break;
+
         tft.setFont(&FreeSansBold9pt7b);
         tft.setTextColor(Color::Azul);
-        tft.setCursor(9, 30);
-        tft.print("Calibrando...");
+        tft.setCursor(17, 30);
+        tft.print("Calibrando");
+        tft.setCursor(3, 138);
+        tft.print("mueva el lapiz");
+        tft.setCursor(0, 155);
+        tft.print("hasta el centro");
         break;
 
     case TFT_Dibujando:
@@ -101,8 +115,8 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         break;
 
     case TFT_Terminado: //TODO: añadir tiempo total en vez de cant de lineas
-        uint32_t mins = (millis() - _tiempoInicio)/60000;
-        float horas = mins/60.0f;
+        mins = (millis() - _tiempoInicio)/60000;
+        horas = mins/60.0f;
         tft.setTextColor(Color::Azul);
         tft.setFont(&FreeSansBold12pt7b);
         tft.setCursor(4, 30);
@@ -125,7 +139,30 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.setCursor(9, 30);
         tft.print("Deteniendo...");
         break;
+
+    case TFT_Dryrun:
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Azul);
+        tft.setCursor(12, 26);
+        tft.print("Procesando");
+        tft.setCursor(31, 43);
+        tft.print("Archivo");
+        tft.setCursor(6, 80);
+        tft.print("puede tardar");
+        tft.setCursor(6, 98);
+        tft.print("un minuto");
+        tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
+        tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
+        break;
+
+    case TFT_Iniciando:
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Azul);
+        tft.setCursor(9, 30);
+        tft.print("Iniciando...");
+        break;
     }
+
     if (estado == TFT_Dibujando && i > 18) {
         _tiempoInicio = millis();
     }
@@ -160,5 +197,36 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
         tft.setCursor(12, 140);
         tft.print("Informacion");
         break;
+    }
+}
+
+// Mueve la posición del dibujo del joystick
+// L==0, R==1 -> dx = -10, dy = 10
+// L==0, R==-1 -> dx = 10, dy = -10
+// L==0, R==0 -> dx = 0, dy = 0
+
+// L==1, R==0 -> dx = 10, dy = 10
+// L==1, R==1 -> dx = 0, dy = 14
+// L==1, R==-1 -> dx = 14, dy = 0
+
+// L==-1, R==-1 -> dx = 0, dy = -14
+// L==-1, R==1 -> dx = -14, dy = 0
+// L==-1, R==0 -> dx = -10, dy = -10
+void DisplayTFT::posJoystick(int L, int R, int8_t& dx, int8_t& dy) {
+    if (L == 0) {
+        dx = -R * 10;
+        dy = R * 10;
+    } 
+    else if (L == 1) {
+        dx = (R == 1) ? 0 : 10;
+        dy = (R == -1) ? 0 : 10;
+    }
+    else if (L == -1) {
+        dx = (R == -1) ? 0 : -10;
+        dy = (R == 1) ? 0 : -10;
+    }
+    if (R != 0 && L != 0) {
+        dx = dx * 1.4f;
+        dy = dy * 1.4f;
     }
 }

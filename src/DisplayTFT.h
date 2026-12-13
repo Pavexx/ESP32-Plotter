@@ -11,7 +11,10 @@ enum EstadoTFT {
     TFT_Dibujando   = 4,
     TFT_Pausado     = 5,
     TFT_Terminado   = 6,
-    TFT_Parada      = 7
+    TFT_Parada      = 7,
+    TFT_Dryrun      = 8,
+    TFT_Iniciando   = 9,
+    
 };
 
 namespace Color {
@@ -29,6 +32,7 @@ public:
 
 private:
     void boton(bool selecc, uint8_t i);
+    void posJoystick(int L, int R, int8_t& dx, int8_t& dy);
     Adafruit_ST7735 tft;
     const uint8_t alto = 160;
     const uint8_t ancho = 128;
