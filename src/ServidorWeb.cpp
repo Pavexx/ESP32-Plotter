@@ -142,5 +142,6 @@ void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
     if (final) {
         tarjSD.cerrar();
         Serial.printf("Upload done: %s (%u bytes)\n", filename.c_str(), index + dataSize);
+        request->send(200, "text/plain", "Upload OK");
     }
 }

@@ -186,7 +186,18 @@ function uploadCanvas(canvas, filename = 'img.bin') {
   transfer.items.add(file);
   input.files = transfer.files;
 
-  return fetch(form.action, { method: 'POST', body: new FormData(form) });
+  fetch(form.action, { method: 'POST', body: new FormData(form) })
+    .then(async (res) => {
+      const text = await res.text();
+      if (res.ok) {
+        alert('Archivo subido correctamente');
+      } else {
+        alert('Error: ' + text);
+      }
+    })
+    .catch(() => {
+      alert('Error de conexión');
+    });
 }
 
 // Inicialización
