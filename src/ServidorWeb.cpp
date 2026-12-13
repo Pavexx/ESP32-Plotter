@@ -88,6 +88,10 @@ void ServidorWeb::crearServidorDNS() {
     request->send(LittleFS, "/script.js", "text/javascript");
     });
 
+    server.on("/favicon.ico", HTTP_GET, [](AsyncWebServerRequest *request){
+    request->send(LittleFS, "/favicon.ico", "image/x-icon");
+    });
+
     server.on("/upload", HTTP_POST, [](AsyncWebServerRequest *request){
     request->send(200, "text/plain", "OK");
     },
