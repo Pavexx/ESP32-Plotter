@@ -10,6 +10,14 @@
 void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
                     size_t index, uint8_t *data, size_t dataSize, bool final);
 
+namespace Archivo {
+    extern bool gCode;
+    extern bool imagen;
+    extern String direccionGcode;
+
+    void reset();
+}
+
 class ServidorWeb {
 public:
     void iniciar();

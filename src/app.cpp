@@ -25,18 +25,29 @@ void App::iniciar() {
     servo.iniciar();
     steppers.iniciar();
     calibrar();
-    sd.iniciar();
     Serial.println("SETUP TERMINADO");
     _estado = 1;
     tft.dibujarUI(TFT_Inicio, _ui);
 }
 
 void App::ciclo() {
-    tft.dibujarUI(TFT_Inicio);
-    digitalWrite(2, LOW);
-    sleep(1);
-    digitalWrite(2, HIGH);
-    sleep(2);
+    bool ud;
+    if (jstk.inputUI(ud)) {
+        _ui = (_ui + 3 + (ud ? 1 : -1)) % 3;
+        tft.dibujarUI(TFT_Inicio, _ui);
+    }
+    web.actualizar();
+    revisarParada();
+
+    if (Archivo::gCode) {
+        String s = Archivo::direccionGcode;
+        dibujarGcode(s.c_str());
+        Archivo::reset();
+    } 
+    if (Archivo::imagen) {
+        dibujarImagen();
+        Archivo::reset();
+    }
 }
 
 void App::calibrar() {
@@ -57,9 +68,12 @@ void App::calibrar() {
 
 
 void App::dibujarGcode(const char* direccion) {
+    ajustarEscala(direccion);
+
     if (!sd.abrir(direccion)) {
         return;
     }
+
     digitalWrite(2, HIGH);
     Serial.print("Empezando a dibujar: ");
     Serial.println(direccion);

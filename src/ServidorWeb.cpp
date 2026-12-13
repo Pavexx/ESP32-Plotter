@@ -5,6 +5,18 @@
 TarjetaSD tarjSD;
 bool _errorSubida = false;
 
+namespace Archivo {
+    bool gCode = false;
+    bool imagen = false;
+    String direccionGcode = "";
+    
+    void reset() {
+        gCode = false;
+        imagen = false;
+        direccionGcode = "";
+    }
+}
+
 void ServidorWeb::iniciar(){
     if (Config::AccessPoint) crearAP();
     crearServidorDNS();
@@ -109,10 +121,14 @@ void ServidorWeb::actualizar() {
 // https://forum.arduino.cc/t/uploading-various-byte-streams-to-an-esp32-using-espasncwebserver/1233455
 void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
                                   size_t index, uint8_t *data, size_t dataSize, bool final) {
+    
+    static bool esImg;
 
     if (index == 0) {
         String f = filename;
         f.toLowerCase();
+
+        esImg = f.endsWith(".bin");
 
         if (!(f.endsWith(".bin") || f.endsWith(".gcode"))) {
             request->send(400, "text/plain", "Archivo no permitido");
@@ -143,5 +159,11 @@ void _recibirArchivo(AsyncWebServerRequest *request, const String &filename,
         tarjSD.cerrar();
         Serial.printf("Upload done: %s (%u bytes)\n", filename.c_str(), index + dataSize);
         request->send(200, "text/plain", "Upload OK");
+        if (esImg) {
+            Archivo::imagen = true;
+        } else {
+            Archivo::gCode = true;
+            Archivo::direccionGcode = "/" + filename;
+        }
     }
 }
