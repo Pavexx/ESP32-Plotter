@@ -13,7 +13,7 @@ int16_t Segmentos = 0;
 float Izq0 = LargoCorrea(0.0f, 0.0f, true);
 float Der0 = LargoCorrea(0.0f, 0.0f, false);
 
-// Posición absoluta se refiere a las coordenadas a partir del motor de la izquierda (derecha y arriba son positivos)
+// Posición absoluta se refiere a las coordenadas a partir del motor de la izquierda (derecha y abajo son positivos)
 
 // Calcula el largo de cada correa en MM a partir de coordenadas relativas
 float LargoCorrea(float X, float Y, bool IZQ) {

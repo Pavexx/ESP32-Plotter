@@ -12,7 +12,7 @@ constexpr float Desfase_Gondola_X = 0.0f;
 constexpr float Desfase_Gondola_Y = 0.0f;
 
 // Posición inicial
-constexpr float Yinicio = -200.0f;
+constexpr float Yinicio = 200.0f;
 constexpr float Xinicio = 295.0f;
 
 // Propiedades de la Polea y la Correa
