@@ -34,4 +34,5 @@ private:
     const uint8_t ancho = 128;
     int8_t _estadoAnterior = 0;
     uint32_t _valorAnterior = 0;
+    uint32_t _tiempoInicio = 0;
 };

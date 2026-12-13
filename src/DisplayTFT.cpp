@@ -101,19 +101,19 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         break;
 
     case TFT_Terminado: //TODO: añadir tiempo total en vez de cant de lineas
-        // tft.setFont(&FreeSansBold9pt7b);
-        // tft.setTextColor(Color::Azul);
-        // tft.setCursor(13, 83);
-        // tft.print(i);
-        // tft.setCursor(15, 63);
-        // tft.print("Linea:");
-        // tft.setCursor(13, 100);
-        // tft.print("de ");
-        // tft.print(tot);
+        uint32_t mins = (millis() - _tiempoInicio)/60000;
+        float horas = mins/60.0f;
         tft.setTextColor(Color::Azul);
         tft.setFont(&FreeSansBold12pt7b);
         tft.setCursor(4, 30);
         tft.print("Finalizado");
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setCursor(4, 63);
+        tft.print("Tiempo total:");
+        tft.setCursor(13, 83);
+        tft.print((mins > 120) ? horas : mins);
+        tft.setCursor(13, 100);
+        tft.print((mins > 120) ? "horas" : "minutos");
         tft.fillRoundRect(14, 121, 100, 23, 3, Color::Naranja);
         tft.drawRoundRect(13, 120, 102, 25, 5, Color::Azul);
         tft.drawRoundRect(12, 119, 104, 27, 7, Color::Azul);
@@ -126,6 +126,10 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.print("Deteniendo...");
         break;
     }
+    if (estado == TFT_Dibujando && i > 18) {
+        _tiempoInicio = millis();
+    }
+    
     _estadoAnterior = estado;
     _valorAnterior = i;
 }
