@@ -2,18 +2,18 @@
 #include "TarjetaSD.h"
 #include "Configuracion.h"
 
+constexpr float DespX = -Config::Ancho_Hoja/2;
+constexpr float DespY = 0;
+constexpr float EscalaX = Config::Ancho_Hoja/Config::Ancho;
+constexpr float EscalaY = -Config::Alto_Hoja/Config::Alto;
+
 TarjetaSD tSD;
 
 // MODULO DE DIBUJADO
 // este modulo se encarga del algoritmo de dibujo
 // también de obtener los colores a partir de los bits
 
-bool dibujarImagen(){
-
-    String nombre ="/SC_L" + String(Config::SC_Lineas) + 
-                    "_A" + String(Config::SC_Amplitud) + 
-                    "_F" + String(Config::SC_Frecuencia) + 
-                    "_" + String(millis()) + ".gcode";
+bool crearGcodeImagen(const String nombre){
 
     if (!tSD.crear(nombre)) return false;
     
@@ -21,13 +21,15 @@ bool dibujarImagen(){
     if (tSD.escribir(textoGcode::Centrar, sizeof(textoGcode::Centrar) - 1))  return false;
     if (tSD.escribir(textoGcode::Mensaje, sizeof(textoGcode::Mensaje) - 1))  return false;
 
+    Serial.println("Archivo creado, empezando sc");
+
     if (squiggleCam()) return false;
 
-    if (tSD.escribir(textoGcode::Mensaje, sizeof(textoGcode::Mensaje) - 1))  return false;
     if (tSD.escribir(textoGcode::Centrar, sizeof(textoGcode::Centrar) - 1))  return false;
 
-    Serial.printf("sorprendentemente funciono el sc");
-    return false;
+    tSD.cerrar();
+    Serial.println("Sorprendentemente funciono el sc");
+    return true;
 }
 
 uint16_t obtenerPixel(uint16_t X, uint16_t Y) {
@@ -51,12 +53,13 @@ int obtenerTono(int x, int y) {
 
 bool squiggleCam() {
 
-    const float incrementoY = Config::Alto / Config::SC_Lineas;
+    const float incrementoY = (float)Config::Alto / (float)Config::SC_Lineas;
     const float incrementoX = 0.5;
     const int samplesEnX = Config::Ancho / incrementoX;
 
     bool adelante = false;
     for (float y = 0; y < Config::Alto; y += incrementoY) {
+        Serial.printf("iniciando linea");
 
         adelante = !adelante;   // alternar dirección
         
@@ -75,7 +78,7 @@ bool squiggleCam() {
             
             const int tono = obtenerTono(x, y);
             float amplitud = Config::SC_Amplitud * tono / 255; // amplitud en base al tono (otra vez)
-            float df = tono/Config::SC_Frecuencia; // cambio de fase en base al tono
+            float df = (float)tono / Config::SC_Frecuencia; // cambio de fase en base al tono
 
             fase += df; // se acumula la fase
             
@@ -102,7 +105,7 @@ bool squiggleCam() {
                     
                     float ySalida = y + sin(ultimaFase) * ultimaAmpl; // Calcula la y resultante
 
-                    if (escribirG1(ultimaX/10.0f, ySalida/10.0f)) return true;
+                    if (!escribirG1((ultimaX*EscalaX)+DespX, (ySalida*EscalaY)+DespX)) return true;
                 }
             }
         }
@@ -112,25 +115,27 @@ bool squiggleCam() {
 
     // horrible pero debería funcionar
 bool escribirG1(const float x, const float y) {
-    char buffer[48];
-
-    int length = snprintf(buffer, sizeof(buffer), "%.3f\n", x);
-
-    if (length < 0 || static_cast<size_t>(length) >= sizeof(buffer)) {
-        return false;
-    } else if (tSD.escribir(buffer, static_cast<size_t>(length))) {
-        return false;
-    }
+    if (!digitalRead(27)) return false; //provisorio
     if (tSD.escribir(textoGcode::G1A, sizeof(textoGcode::G1A) - 1))  return false;
 
-    length = snprintf(buffer, sizeof(buffer), "%.3f\n", y);
+    char buffer[48];
 
+    int length = snprintf(buffer, sizeof(buffer), "%.3f", x);
+    
     if (length < 0 || static_cast<size_t>(length) >= sizeof(buffer)) {
         return false;
     } else if (tSD.escribir(buffer, static_cast<size_t>(length))) {
         return false;
     }
     if (tSD.escribir(textoGcode::G1B, sizeof(textoGcode::G1B) - 1))  return false;
+
+    length = snprintf(buffer, sizeof(buffer), "%.3f", y);
+
+    if (length < 0 || static_cast<size_t>(length) >= sizeof(buffer)) {
+        return false;
+    } else if (tSD.escribir(buffer, static_cast<size_t>(length))) {
+        return false;
+    }
 
     return true;
 }

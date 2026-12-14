@@ -53,7 +53,7 @@ bool TarjetaSD::esGcode(const char* nombre) {
 }
 
 bool TarjetaSD::leerSiguienteLinea(char *out, size_t outSize) {
-    if (!iniciar()) {
+    if (!_readFile) {
         return false;
     }
     if (out == nullptr || outSize == 0) return false;

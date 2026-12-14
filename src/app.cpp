@@ -7,6 +7,7 @@
 #include "TarjetaSD.h"
 #include "GCodes.h"
 #include "Cinematica.h"
+#include "Dibujo.h"
 
 ServidorWeb web;
 DisplayTFT tft;
@@ -207,5 +208,19 @@ bool App::revisarParada() {
 void App::dibujarImagen() {
     tft.dibujarUI(TFT_Preview);
     sleep(2);
+    const String nombre ="/SC_L" + String(Config::SC_Lineas) + 
+                "_A" + String(Config::SC_Amplitud) + 
+                "_F" + String(Config::SC_Frecuencia) + 
+                "_" + String(millis()) + ".gcode";
+
+    Serial.println("Creando GCode de imagen:");
+    Serial.println(nombre);
+
     tft.dibujarUI(TFT_Preview);
+    if (!crearGcodeImagen(nombre)) {
+        Serial.println("Error en creacion de gcode");
+        tft.dibujarUI(TFT_Inicio, _ui);
+        return;
+    }
+    dibujarGcode(nombre.c_str());
 }

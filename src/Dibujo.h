@@ -2,10 +2,10 @@
 #include <Arduino.h>
 
 uint16_t obtenerPixel(uint16_t X, uint16_t Y);
-bool dibujarImagen();
+bool crearGcodeImagen(const String nombre);
 int obtenerTono(int x, int y);
-bool squiggleCam();
 bool escribirG1(const float x, const float y);
+bool squiggleCam();
 
 namespace textoGcode {
     constexpr char Inicio[] = 
