@@ -19,8 +19,16 @@ namespace Config {
     constexpr float Margenes = 0.90f;
     constexpr float Ancho_Hoja = (A3_A4 ? 297.0f : 210.0f) * Margenes;
     constexpr float Alto_Hoja = (A3_A4 ? 420.0f : 297.0f) * Margenes;
+    constexpr int ajustarHoja = 1;      //0 = no ajustar, 1 = ajustar si no entra, 2 = expandir
 
-    constexpr int ajustarHoja = 1;      //0 = no ajustar, 1 = ajustar si no entra, 2 = ajustar
+    // Resolución
+    constexpr int Ancho = 128;
+    constexpr int Alto  = 160;
+
+    // Dibujo
+    const int SC_Lineas     = 50;
+    const int SC_Frecuencia = 100;
+    const int SC_Amplitud   = 2;
 
     constexpr char direccionImagen[] = "/img.bin";
 }

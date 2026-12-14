@@ -3,6 +3,7 @@
 #include "Fonts/FreeSansBold9pt7b.h"
 #include "Fonts/FreeSansBold12pt7b.h"
 #include "Dibujo.h"
+#include "Configuracion.h"
 
 DisplayTFT::DisplayTFT()
     : tft(TFT_CS, TFT_DC, TFT_RST) {
@@ -20,9 +21,9 @@ void DisplayTFT::iniciar() {
 void DisplayTFT::dibujarPreview() {
     Serial.println("Dibujando...");
     uint8_t fila, columna;
-    for (fila = 0; fila < alto; fila++) {
-            for (columna = 0; columna < ancho; columna++) {
-            tft.drawPixel(columna, fila, obtenerPixel(ancho, columna, fila));
+    for (fila = 0; fila < Config::Alto; fila++) {
+            for (columna = 0; columna < Config::Ancho; columna++) {
+            tft.drawPixel(columna, fila, obtenerPixel(columna, fila));
         }
     }
 }

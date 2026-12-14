@@ -12,7 +12,7 @@ public:
     bool leerSiguienteLinea(char *out, size_t outSize);
     bool crear(const String direccion);
     bool escribir(const uint8_t *data, size_t dataSize);
-    bool escribirLinea(const char* direccion, const char* linea);
+    bool escribir(const char *data, size_t dataSize);
     uint16_t obtenerPixel(const char* direccion, uint16_t ancho, uint16_t X, uint16_t Y);
     uint32_t dryRun(const char* direccion, float& Xmax, float& Ymax, float& Xmin, float& Ymin);
 

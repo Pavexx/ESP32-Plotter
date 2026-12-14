@@ -88,6 +88,19 @@ bool TarjetaSD::escribir(const uint8_t *data, size_t dataSize) {
     return true;
 }
 
+bool TarjetaSD::escribir(const char *data, size_t dataSize) {
+    if (!_newFile) {
+        Serial.print("Error escribiendo a la SD");
+        return true;
+    }
+
+    return _newFile.write(
+        reinterpret_cast<const uint8_t *>(data),
+        dataSize
+    ) != dataSize;
+}
+
+
 uint16_t  TarjetaSD::obtenerPixel(const char* direccion, uint16_t ancho, uint16_t X, uint16_t Y)  {
     if (!_readFile) abrir(direccion);
     
