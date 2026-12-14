@@ -4,8 +4,7 @@
 
 constexpr float DespX = -Config::Ancho_Hoja/2;
 constexpr float DespY = 0;
-constexpr float EscalaX = Config::Ancho_Hoja/Config::Ancho;
-constexpr float EscalaY = -Config::Alto_Hoja/Config::Alto;
+const float Escala = min(Config::Ancho_Hoja/Config::Ancho, Config::Alto_Hoja/Config::Alto);
 
 TarjetaSD tSD;
 
@@ -105,7 +104,7 @@ bool squiggleCam() {
                     
                     float ySalida = y + sin(ultimaFase) * ultimaAmpl; // Calcula la y resultante
 
-                    if (!escribirG1((ultimaX*EscalaX)+DespX, (ySalida*EscalaY)+DespX)) return true;
+                    if (!escribirG1((ultimaX*Escala)+DespX, (ySalida*-Escala)+DespX)) return true;
                 }
             }
         }
