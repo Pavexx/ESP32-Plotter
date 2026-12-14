@@ -18,4 +18,5 @@ private:
     uint32_t _lineas = 1;
     uint32_t _i = 0;
     uint8_t _ui = 0;
+    bool _sd = false;
 };

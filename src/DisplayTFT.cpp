@@ -176,6 +176,26 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.setCursor(9, 30);
         tft.print("Iniciando...");
         break;
+
+    case TFT_ErrorSD:
+        tft.setFont(&FreeSansBold12pt7b);
+        tft.setTextSize(2);
+        tft.setTextColor(Color::Naranja);
+        tft.setCursor(52, 104);
+        tft.print("!");
+        tft.setTextSize(1);
+        tft.setCursor(19, 30);
+        tft.print("ERROR");
+        tft.setCursor(27, 55);
+        tft.print("de SD");
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Azul);
+        tft.setCursor(9, 132);
+        tft.print("reinicie el ");
+        tft.setCursor(9, 148);
+        tft.print("plotter");
+
+        break;
     }
 
     if (estado == TFT_Dibujando && i > 18) {

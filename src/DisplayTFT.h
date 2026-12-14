@@ -14,6 +14,8 @@ enum EstadoTFT {
     TFT_Parada      = 7,
     TFT_Dryrun      = 8,
     TFT_Iniciando   = 9,
+    TFT_ErrorSD     = 10,
+    TFT_Info        = 11
     
 };
 
