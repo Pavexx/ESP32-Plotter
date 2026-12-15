@@ -197,6 +197,19 @@ void DisplayTFT::dibujarUI(int8_t estado, uint32_t i, uint32_t tot, const char* 
         tft.print("plotter");
 
         break;
+    case TFT_Info:
+        tft.setFont(&FreeSansBold9pt7b);
+        tft.setTextColor(Color::Azul);
+        if (i == 0) {
+            tft.setCursor(5, 20);
+            tft.print("Access Point");
+            tft.drawBitmap(14, 40, bmp_wifi, 103, 103, 0x0000);
+        } else {
+            tft.fillScreen(Color::Blanco);
+            tft.setCursor(14, 20);
+            tft.print("http://4.3.2.1");
+            tft.drawBitmap(12, 40, bmp_ip, 105, 105, 0x0000);
+        }
     }
 
     if (estado == TFT_Dibujando && i > 18) {
@@ -223,7 +236,7 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
     switch (n) {
     case 0:
         tft.setCursor(32, 58);
-        tft.print("Dibujar");
+        tft.print("Conectar");
         break;
     case 1:
         tft.setCursor(32, 99);

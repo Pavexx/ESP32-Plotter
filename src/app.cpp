@@ -50,12 +50,20 @@ void App::ciclo() {
     }
 
     if (jstk.boton1Presionado()) {
-        if (_ui == 0 && Archivo::direccionGcode != "") {
-            String s = Archivo::direccionGcode;
-            dibujarGcode(s.c_str());
+        // if (_ui == 0 && Archivo::direccionGcode != "") {
+        //     String s = Archivo::direccionGcode;
+        //     dibujarGcode(s.c_str());
+        // } 
+        if (_ui == 0) {
+            tft.dibujarUI(TFT_Info, 0);
+            while (!jstk.inputUI(ud)) {
+                web.actualizar();
+            }
+            tft.dibujarUI(TFT_Info, 1);
         } 
 
         else if (_ui == 1) {
+            steppers.cero();
             calibrar();
         } 
 
@@ -80,7 +88,7 @@ void App::ciclo() {
 
 void App::calibrar() {
     Serial.println("Iniciando cereado");
-    while (!jstk.boton1()) {
+    while (!jstk.boton1Presionado()) {
         jstk.monitorear();
         int16_t velX, velY;
         jstk.valoresXY(velX, velY);
@@ -178,8 +186,8 @@ void App::ejecutarComando(char* linea) {
             servo.subirLapiz();
             usleep(100000);
             tft.dibujarUI(TFT_Pausado, _i, _lineas, gcode.obtenerTexto(linea));
-            jstk.boton1();
-            while (!jstk.boton1()) {
+            jstk.boton1Presionado();
+            while (!jstk.boton1Presionado()) {
                 Serial.print(".");
                 usleep(100000);
                 if (revisarParada()) return;
@@ -232,7 +240,6 @@ void App::dibujarImagen() {
     Serial.println("Creando GCode de imagen:");
     Serial.println(nombre);
 
-    tft.dibujarUI(TFT_Preview);
     if (!crearGcodeImagen(nombre)) {
         Serial.println("Error en creacion de gcode");
         tft.dibujarUI(TFT_Inicio, _ui);
