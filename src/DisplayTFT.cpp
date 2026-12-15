@@ -222,16 +222,16 @@ void DisplayTFT::boton(bool selecc, uint8_t n) {
     tft.setTextColor(selecc ? Color::Naranja : Color::Blanco);
     switch (n) {
     case 0:
-        tft.setCursor(33, 58);
+        tft.setCursor(32, 58);
         tft.print("Dibujar");
         break;
     case 1:
-        tft.setCursor(33, 99);
-        tft.print("Probar");
+        tft.setCursor(32, 99);
+        tft.print("Centrar");
         break;
     default:
-        tft.setCursor(12, 140);
-        tft.print("Informacion");
+        tft.setCursor(14, 140);
+        tft.print("Probar hoja");
         break;
     }
 }

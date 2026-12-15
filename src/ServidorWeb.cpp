@@ -13,7 +13,6 @@ namespace Archivo {
     void reset() {
         gCode = false;
         imagen = false;
-        direccionGcode = "";
     }
 }
 

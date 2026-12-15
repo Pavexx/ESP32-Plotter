@@ -48,6 +48,22 @@ void App::ciclo() {
         _ui = (_ui + 3 + (ud ? 1 : -1)) % 3;
         tft.dibujarUI(TFT_Inicio, _ui);
     }
+
+    if (jstk.boton1Presionado()) {
+        if (_ui == 0 && Archivo::direccionGcode != "") {
+            String s = Archivo::direccionGcode;
+            dibujarGcode(s.c_str());
+        } 
+
+        else if (_ui == 1) {
+            calibrar();
+        } 
+
+        else if (_ui == 2) {
+            steppers.dibujarPrueba();
+        }
+    }
+    
     web.actualizar();
     revisarParada();
 
