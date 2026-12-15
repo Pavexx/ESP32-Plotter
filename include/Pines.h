@@ -4,7 +4,7 @@
 
 constexpr uint8_t TFT_CS  = 21; 
 constexpr uint8_t TFT_RST = 14; 
-constexpr uint8_t TFT_DC  = 13; //A0
+constexpr uint8_t TFT_DC  = 13;
 //GPIO18 → TFT SCK + SD SCK
 //GPIO23 → TFT SDA + SD MOSI
 //GPIO19 → SD MISO
@@ -35,7 +35,7 @@ constexpr uint8_t SERVO_PIN = 25;
 //                   ┃ [ ] GND           GND [ ] ┃             
 //                   ┃ [!] D15           D13 [ ] ┃ TFT_DC (A0) 
 //                   ┃ [!] D2 ○          D12 [!] ┃             
-//                   ┃ [ ] D4            D14 [ ] ┃ TFT_RST     
+//             SD_CS ┃ [ ] D4            D14 [ ] ┃ TFT_RST     
 //      Motor R STEP ┃ [ ] RX2 (16)      D27 [ ] ┃ Boton 2     
 //       Motor R DIR ┃ [ ] TX2 (17)      D26 [ ] ┃ Boton 1 (Switch)
 //                   ┃ [!] D5            D25 [ ] ┃ SERVO       
@@ -44,7 +44,7 @@ constexpr uint8_t SERVO_PIN = 25;
 //            TFT_CS ┃ [ ] D21           D35 [!] ┃ Joystick Y  
 //                   ┃ [X] RX0 (3)       D34 [!] ┃ Joystick X  
 //                   ┃ [X] TX0 (1)        VN [!] ┃             
-//             SD_CS ┃ [ ] D22            VP [!] ┃             
+//                   ┃ [ ] D22            VP [!] ┃             
 //   TFT_SDA+SD_MOSI ┃ [ ] D23            EN [X] ┃             
 //                   ┃      └─────────────┘      ┃             
 //                   ┃                           ┃             
