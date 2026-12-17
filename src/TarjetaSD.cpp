@@ -8,7 +8,9 @@ GCodes gcodes;
 
 bool TarjetaSD::iniciar() {
     Serial.println("Iniciando SD...");
-    if (!SD.begin(SD_CS, SPI, 4000000)) {
+    SPI.begin(SD_SCK, SD_MISO, SD_MOSI, SD_CS);
+    SPI.setDataMode(SPI_MODE0);
+    if (!SD.begin(SD_CS)) {
         Serial.println("ERROR iniciando SD");
         return false;
     }
