@@ -16,10 +16,10 @@ constexpr float Yinicio = -200.0f;
 constexpr float Xinicio = 295.0f;
 
 // Propiedades de la Polea y la Correa
-constexpr float Radio_Polea = 9.55f;
+constexpr float Radio_Polea = 5.0f;
 constexpr int PasosPorVuelta = 200;
 constexpr int MICROSTEPS = 8;
-constexpr int GT2_Dientes = 30;
+constexpr int GT2_Dientes = 20;
 constexpr float GT2_PasoMM = 2.0f;
 
 // Largo maximo de segmentos para el planner

@@ -104,7 +104,7 @@ bool squiggleCam() {
                     
                     float ySalida = y + sin(ultimaFase) * ultimaAmpl; // Calcula la y resultante
 
-                    if (!escribirG1((ultimaX*Escala)+DespX, (ySalida*-Escala)+DespX)) return true;
+                    if (!escribirG1((ultimaX*Escala)+DespX, (ySalida*-Escala)+DespY)) return true;
                 }
             }
         }

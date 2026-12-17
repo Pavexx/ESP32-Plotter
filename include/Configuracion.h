@@ -26,9 +26,9 @@ namespace Config {
     constexpr int Alto  = 160;
 
     // Dibujo
-    const int SC_Lineas     = 80;
+    const int SC_Lineas     = 50;
     const int SC_Frecuencia = 100;
-    const int SC_Amplitud   = 1.3;
+    const int SC_Amplitud   = 2;
 
     constexpr char direccionImagen[] = "/img.bin";
 }
